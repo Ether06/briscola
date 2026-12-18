@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Briscola</title>
-<meta name="claude:search" content="Gioco di carte della Briscola online, contro il computer oppure contro un amico in multiplayer con un codice partita, con un mazzo napoletano da 40 carte disegnato a mano: coppe, denari, spade e bastoni. Il mischio, la distribuzione, la pesca dopo ogni mano e la presa sono automatici; si sceglie solo la carta da giocare. Tavolo in panno rosso vino con bordo in legno, punteggio, storico delle mani e regole. Gioco di carte italiano simile a scopa e tressette.">
+<meta name="claude:search" content="Gioco di carte della Briscola online da 2, 3 o 4 giocatori, contro il computer oppure contro amici in multiplayer con un codice partita; in quattro si gioca a coppie. Mazzo napoletano da 40 carte disegnato a mano: coppe, denari, spade e bastoni. Mischio, distribuzione, pesca e prese sono automatici; si sceglie solo la carta da giocare. Tavolo in panno rosso vino con bordo in legno, punteggio, storico delle mani e regole. Gioco di carte italiano simile a scopa e tressette.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
@@ -24,8 +24,9 @@ h1{font:400 clamp(38px,6vw,52px)/1.05 "DM Serif Display",Georgia,serif;margin:0}
 button,select{font:inherit;font-size:16px;min-height:44px;border-radius:999px;border:1px solid #6b4a33;background:#3a2517;color:var(--ink);padding:0 18px;cursor:pointer}
 button.main{background:var(--gold);color:#2a1608;border-color:var(--gold);font-weight:800}
 button:hover{filter:brightness(1.08)}
-button:disabled{opacity:.6;cursor:default;filter:none}
+button:disabled,select:disabled{opacity:.6;cursor:default;filter:none}
 button[hidden]{display:none}
+label.sel{display:flex;gap:8px;align-items:center;color:var(--mute)}
 input[type=text]{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid #6b4a33;background:#1b100a;color:var(--ink);padding:0 12px;width:11em}
 button:focus-visible,select:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2px}
 label.chk{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer;color:var(--mute)}
@@ -35,14 +36,24 @@ label.chk input{width:20px;height:20px;accent-color:var(--gold)}
 .onl{width:100%;background:#2f1d12;border:1px solid #6b4a33;border-radius:18px;padding:16px 18px;display:grid;gap:12px}
 .onl[hidden],.onl [hidden]{display:none!important}
 .onl .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.onl label{color:var(--mute)}
-.onl .or{color:var(--mute)}
+.onl label,.onl .or{color:var(--mute)}
 .onl .code{font:400 34px/1 "DM Serif Display",Georgia,serif;letter-spacing:.08em;color:var(--gold)}
 .onl .st{margin:0;color:var(--mute)}
-.onl .st b{color:var(--ink)}
-.onl .link{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.onl .link{font-size:14px;color:var(--mute);overflow-wrap:anywhere;margin:8px 0 0}
 .onl .note{margin:0;font-size:14px;color:var(--mute);max-width:70ch}
+.seats{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.seats li{background:#1b100a;border:1px solid #6b4a33;border-radius:12px;padding:6px 12px;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seats li.free{color:var(--mute);border-style:dashed}
+.seats li.off{opacity:.6}
+.seats small{color:var(--mute)}
 main.band{padding-top:6px}
+.board{max-width:1000px;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:40px}
+.pc{display:inline-flex;align-items:center;gap:8px;background:#2f1d12;border:1px solid #6b4a33;border-radius:999px;padding:5px 14px;font-size:15px;white-space:nowrap;max-width:100%}
+.pc svg{width:24px;height:24px;flex:none}
+.pc span{overflow:hidden;text-overflow:ellipsis}
+.pc b{font-size:16px}
+.pc small{color:var(--mute);font-size:13px}
+.pc.mine{border-color:var(--gold)}
 .rim{max-width:1000px;margin:0 auto;padding:clamp(7px,1.5vw,16px);border-radius:28px;background:linear-gradient(160deg,#6e4223,#3e2413 55%,#5c371c);box-shadow:0 22px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16)}
 .felt{position:relative;height:460px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse 80% 70% at 50% 45%,#a52b3f 0,#7a1626 55%,#540e1a 100%);box-shadow:inset 0 0 0 2px rgba(234,184,76,.35),inset 0 0 70px rgba(0,0,0,.45);user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .felt::before{content:"";position:absolute;inset:8px;border:1px dashed rgba(234,184,76,.22);border-radius:12px;pointer-events:none}
@@ -60,39 +71,34 @@ main.band{padding-top:6px}
 .felt.yours .card.mine:hover .in,.felt.yours .card.mine:focus-visible .in{transform:translateY(-14%)}
 .card.stk .face{box-shadow:0 1px 0 rgba(0,0,0,.35)}
 .card.win .front{box-shadow:0 0 0 3px var(--gold),0 0 24px rgba(234,184,76,.85)}
-.lab{position:absolute;left:16px;transform:translateY(-50%);display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:#f3dcc0;z-index:2;max-width:30%}
+.lab{position:absolute;transform:translateY(-50%);display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:#f3dcc0;z-index:250;max-width:32%;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .lab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lab i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.22);flex:none}
 .lab.turn i{background:var(--gold);box-shadow:0 0 0 5px rgba(234,184,76,.28)}
-.lab.off{opacity:.5}
+.lab.off{opacity:.45}
 .narrow .lab span{display:none}
 .badge{position:absolute;transform:translateX(-50%);background:rgba(20,8,6,.8);color:#fff;font-size:13px;font-weight:800;padding:2px 9px;border-radius:999px;z-index:150;white-space:nowrap;pointer-events:none}
-.badge[hidden],.chip[hidden]{display:none}
-.chip{position:absolute;right:16px;transform:translateY(-50%);display:flex;align-items:center;gap:8px;background:rgba(20,8,6,.5);border:1px solid rgba(234,184,76,.45);padding:6px 10px;border-radius:12px;line-height:1.15;z-index:2}
-.chip svg{width:28px;height:28px;flex:none}
-.chip small{display:block;font-size:13px;color:var(--mute)}
-.chip b{display:block;font-size:15px}
-.narrow .chip{right:10px;padding:5px 7px}
-.msg{position:absolute;left:50%;transform:translateX(-50%);height:34px;display:flex;align-items:center;padding:0 16px;border-radius:999px;background:rgba(20,8,6,.55);font-weight:700;font-size:15px;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;z-index:120}
-.over{position:absolute;inset:0;z-index:600;display:grid;place-items:center;background:rgba(36,8,14,.74)}
+.badge[hidden]{display:none}
+.msg{position:absolute;left:50%;transform:translateX(-50%);height:34px;display:flex;align-items:center;padding:0 16px;border-radius:999px;background:rgba(20,8,6,.6);font-weight:700;font-size:15px;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;z-index:400}
+.over{position:absolute;inset:0;z-index:600;display:grid;place-items:center;background:rgba(36,8,14,.76)}
 .over[hidden]{display:none}
 .over .box{text-align:center;padding:24px;max-width:92%}
-.over h2{font:400 clamp(36px,6vw,52px)/1.05 "DM Serif Display",Georgia,serif;margin:0 0 10px}
-.over p{font-size:19px;margin:0 0 8px;color:#f3dcc0}
+.over h2{font:400 clamp(34px,6vw,52px)/1.05 "DM Serif Display",Georgia,serif;margin:0 0 10px}
+.over p{font-size:18px;margin:0 0 8px;color:#f3dcc0}
 .over p.ser{font-size:15px;color:var(--mute);margin-bottom:20px}
 .low{background:#2a1a11;margin-top:clamp(20px,3vw,36px)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:36px}
 h2{font:400 32px/1.1 "DM Serif Display",Georgia,serif;margin:0 0 14px}
 h3{font-size:16px;margin:22px 0 8px;color:var(--mute)}
 .log{list-style:none;margin:0;padding:0;max-height:440px;overflow-y:auto}
-.log li{display:grid;grid-template-columns:2.2em minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:15px}
+.log li{display:grid;grid-template-columns:2em repeat(var(--n,2),minmax(0,1fr)) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:15px}
 .log li.head{font-size:13px;color:var(--mute);padding-top:0}
 .log li.head span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .log li.empty{display:block;color:var(--mute)}
 .log .n{color:var(--mute);font-size:13px}
-.log b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9em}
+.log b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:8em}
 .log li.you b{color:var(--gold)}
-.mc{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.mc{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}
 .mc svg{width:20px;height:20px;flex:none}
 .vals div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2em;gap:10px;align-items:center;padding:3px 0}
 .vals i{display:block;height:14px;border-radius:4px;background:var(--gold);min-width:3px}
@@ -103,6 +109,7 @@ h3{font-size:16px;margin:22px 0 8px;color:var(--mute)}
 .rules{padding-left:1.2em;margin:0}
 .rules li{margin:0 0 8px;max-width:62ch}
 footer{color:var(--mute);font-size:13px;padding-block:20px}
+@media (max-width:600px){.log li{font-size:13px;gap:5px}.mc svg{width:16px;height:16px}}
 @media (prefers-reduced-motion:reduce){.card,.in{transition:none!important}}
 </style>
 </head>
@@ -144,12 +151,19 @@ footer{color:var(--mute);font-size:13px;padding-block:20px}
   <div class="wrap">
     <div>
       <h1>Briscola</h1>
-      <p class="sub">Contro il computer o contro un amico online, mazzo napoletano da 40 carte. Mischio, pesca e prese sono automatici: scegli solo la carta.</p>
+      <p class="sub">Da 2, 3 o 4 giocatori, contro il computer o contro amici online. Mischio, pesca e prese sono automatici: scegli solo la carta.</p>
       <p class="rec" id="rec"></p>
     </div>
     <div class="ctl">
       <button class="main" id="new" type="button">Nuova partita</button>
       <button id="onlBtn" type="button" aria-expanded="false" aria-controls="onl">Gioca online</button>
+      <label class="sel">Giocatori
+        <select id="np">
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4 (a coppie)</option>
+        </select>
+      </label>
       <select id="spd" aria-label="Velocità">
         <option value="1.5">Lenta</option>
         <option value="1">Normale</option>
@@ -177,22 +191,23 @@ footer{color:var(--mute);font-size:13px;padding-block:20px}
           <button id="leave" type="button">Torna contro il computer</button>
         </div>
         <p class="link" id="linkOut" hidden></p>
+        <ul class="seats" id="seatList"></ul>
+        <div class="row" style="margin-top:10px">
+          <button class="main" id="fill" type="button" hidden>Inizia ora, il computer nei posti liberi</button>
+        </div>
       </div>
-      <p class="st" id="onlSt" role="status" aria-live="polite">Crea una partita e manda il codice al tuo amico, oppure scrivi il codice che ti ha mandato.</p>
+      <p class="st" id="onlSt" role="status" aria-live="polite">Scegli quanti giocatori, crea una partita e manda il codice agli amici, oppure scrivi il codice che ti hanno mandato.</p>
       <p class="note" id="onlNote"></p>
     </div>
   </div>
 </header>
 
 <main class="band">
+  <div class="board" id="board" aria-live="polite"></div>
   <div class="rim">
     <div class="felt" id="felt">
-      <div class="lab" id="lab1"><i></i><span id="oppLab">Computer</span></div>
-      <div class="lab" id="lab0"><i></i><span>Tu</span></div>
-      <div class="chip" id="chip" hidden></div>
+      <div id="labs"></div>
       <div class="badge" id="db" hidden></div>
-      <div class="badge" id="pb1"></div>
-      <div class="badge" id="pb0"></div>
       <div class="msg" id="msg" role="status" aria-live="polite">Mischio le carte…</div>
       <div id="cards"></div>
       <div class="over" id="over" hidden>
@@ -217,9 +232,10 @@ footer{color:var(--mute);font-size:13px;padding-block:20px}
       <h2>Come si gioca</h2>
       <ol class="rules">
         <li>Ognuno riceve 3 carte. L'ultima carta del mazzo, girata sotto il mazzo, decide il seme di briscola.</li>
-        <li>Chi è di mano gioca una carta qualsiasi; l'altro risponde con la carta che vuole, senza obbligo di seme.</li>
+        <li>Si gioca in senso antiorario. Chi è di mano gioca una carta qualsiasi; gli altri rispondono con la carta che vogliono, senza obbligo di seme.</li>
         <li>Prende la briscola più alta. Se non c'è briscola, prende la carta più forte del seme giocato per primo.</li>
-        <li>Chi prende pesca per primo e gioca la mano dopo. In tutto ci sono 120 punti: vince chi ne fa più di 60.</li>
+        <li>Chi prende pesca per primo e gioca la mano dopo. In tutto ci sono 120 punti.</li>
+        <li>In 2: vince chi fa più di 60 punti. In 3: si toglie il 2 di Coppe e vince chi fa più punti. In 4: si gioca a coppie, con il compagno di fronte, e vince la coppia che fa più di 60 punti.</li>
       </ol>
       <h3>Punti di ogni carta</h3>
       <div class="vals" id="vals"></div>
@@ -228,7 +244,7 @@ footer{color:var(--mute);font-size:13px;padding-block:20px}
     </div>
   </div>
 </section>
-<footer class="band"><div class="wrap">Briscola a due giocatori. Tasti 1, 2 e 3 per giocare la prima, seconda o terza carta.</div></footer>
+<footer class="band"><div class="wrap">Briscola da 2 a 4 giocatori. Tasti 1, 2 e 3 per giocare la prima, seconda o terza carta.</div></footer>
 
 <script>
 {
@@ -242,11 +258,15 @@ const PT={1:11,3:10,10:4,9:3,8:2};
 const ST={2:1,4:2,5:3,6:4,7:5,8:6,9:7,10:8,3:9,1:10};
 const COL={c:'#b3261e',d:'#a86d0c',s:'#24467f',b:'#2f6b2f'};
 const ROBE={c:['#c8372d','#e7b43c'],d:['#d49a2a','#7a1d2b'],s:['#2f5ea8','#c8372d'],b:['#3f7f3a','#e7b43c']};
+const BOTN=['Nonno Gino','Zia Pina','Cugino Toni'];
+const REL={2:['b','t'],3:['b','r','l'],4:['b','r','t','l']};
 const C={};for(const s of SUITS)for(let v=1;v<=10;v++)C[s+v]={id:s+v,s,v};
 const IDS=Object.keys(C);
 const pts=id=>PT[C[id].v]||0;
 const nm=id=>`${VN[C[id].v]} di ${SN[C[id].s]}`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const validId=x=>typeof x==='string'&&Object.hasOwn(C,x);
+const cleanName=s=>String(s??'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,16)||'Giocatore';
 
 /* ---------- disegno delle carte ---------- */
 const NP={2:[[50,48],[50,114]],3:[[50,36],[50,81],[50,126]],4:[[32,48],[68,48],[32,114],[68,114]],5:[[32,44],[68,44],[50,81],[32,118],[68,118]],6:[[32,38],[68,38],[32,81],[68,81],[32,124],[68,124]],7:[[32,36],[68,36],[50,59],[32,82],[68,82],[32,126],[68,126]]};
@@ -304,26 +324,39 @@ for(const id of IDS){
 /* ---------- opzioni e record ---------- */
 const load=(k,d,st)=>{try{return Object.assign(d,JSON.parse((st||localStorage).getItem(k)||'{}'))}catch(e){return d}};
 const store=(k,v,st)=>{try{(st||localStorage).setItem(k,JSON.stringify(v))}catch(e){}};
-const O=load('briscola.opts',{sp:'1',show:true,nick:''});
+const O=load('briscola.opts',{sp:'1',show:true,nick:'',np:2});
+if(![2,3,4].includes(+O.np))O.np=2;
+O.np=+O.np;
 const REC=load('briscola.rec',{w:0,l:0,d:0});
 let sp=1;
 function applyOpts(){
   sp=+O.sp||1;
   document.documentElement.style.setProperty('--t',(.42*sp)+'s');
   $('spd').value=O.sp;$('pts').checked=O.show;
-  badges();
+  renderBoard();
 }
 
 /* ---------- stato ---------- */
 let S=null,LOG=[],gen=0,pick=null,saved=null,G={},MODE='cpu',FF=false;
-let ME=null,OPP=null,T=null,waitOpp=null,lastOpp='';
+let ME=null,T=null,TS=null,GS=new Map(),HMV=[],waitR=null;
 const STALE={};
 const wait=(ms,g)=>new Promise(r=>FF?r():setTimeout(r,ms*sp)).then(()=>{if(g!==gen)throw STALE});
 const msg=t=>{$('msg').textContent=t};
-const score=p=>S.piles[p].reduce((a,id)=>a+pts(id),0);
 const beats=(b,a)=>b.s===a.s?ST[b.v]>ST[a.v]:b.s===S.bs;
-const oname=()=>MODE==='cpu'?'il computer':(OPP?.name||ME?.oname||"l'avversario");
-const Oname=()=>{const n=oname();return n[0].toUpperCase()+n.slice(1)};
+const rel=p=>REL[S.n][(p-S.me+S.n)%S.n];
+const team=p=>S.n===4?p%2:p;
+const teams=()=>S.n===4?[0,1]:[...Array(S.n).keys()];
+const sname=p=>p===S.me?'Tu':S.seats[p].name;
+const pscore=p=>S.piles[p].reduce((a,id)=>a+pts(id),0);
+const tscore=t=>S.piles.reduce((a,pl,p)=>team(p)===t?a+pscore(p):a,0);
+const tcards=t=>S.piles.reduce((a,pl,p)=>team(p)===t?a+pl.length:a,0);
+function tname(t){
+  if(S.n!==4)return sname(t);
+  const ps=[0,1,2,3].filter(p=>team(p)===t);
+  if(ps.includes(S.me))return 'Tu e '+S.seats[ps.find(p=>p!==S.me)].name;
+  return ps.map(p=>S.seats[p].name).join(' e ');
+}
+function bestIdx(t){let b=0;for(let i=1;i<t.length;i++)if(beats(C[t[i].id],C[t[b].id]))b=i;return b}
 function shuffle(a){
   const r=new Uint32Array(a.length);crypto.getRandomValues(r);
   for(let i=a.length-1;i>0;i--){const j=r[i]%(i+1);[a[i],a[j]]=[a[j],a[i]]}
@@ -336,19 +369,24 @@ function seeded(a,seed){
   return a;
 }
 const rand32=()=>crypto.getRandomValues(new Uint32Array(1))[0];
+const deckFor=n=>n===3?IDS.filter(id=>id!=='c2'):[...IDS];
+function makeState(n,me,seats,deck,dealer){
+  return {n,me,seats,deck,hands:Array.from({length:n},()=>[]),table:[],piles:Array.from({length:n},()=>[]),leader:(dealer+1)%n,dealer,bid:deck[0],bs:C[deck[0]].s,brisOut:false,trick:1,over:false,counted:false,mv:Array(n).fill(0)};
+}
 
 /* ---------- geometria e posizioni ---------- */
 function geo(){
-  const W=felt.clientWidth;
-  let cw=Math.min(104,(W-28)/5.25,(innerHeight-150)/(1.62*3.35));
-  cw=Math.max(44,Math.floor(cw));
+  const W=felt.clientWidth,n=S?S.n:2;
+  let cw=Math.min(104,n>2?(W-44)/5.6:(W-28)/5.25,(innerHeight-170)/(1.62*3.35));
+  cw=Math.max(42,Math.floor(cw));
   const ch=Math.round(cw*1.62),pad=12,g=Math.round(cw*.1);
   const yTop=pad+2,hm=Math.round(ch*1.28),yMid=yTop+ch+14,yMsg=yMid+hm+4,yBot=yMsg+42;
   const H=yBot+ch+pad+8;
   felt.style.height=H+'px';
   felt.style.setProperty('--cw',cw+'px');felt.style.setProperty('--ch',ch+'px');
   felt.classList.toggle('narrow',W<560);
-  G={W,cw,ch,pad,g,yTop,yMid,hm,yMsg,yBot,deckX:pad+6,deckY:yMid+(hm-ch)/2};
+  const deckX=n===3?W/2-cw*.9:pad+6,deckY=n===2?yMid+(hm-ch)/2:yTop;
+  G={W,cw,ch,pad,g,yTop,yMid,hm,yMsg,yBot,deckX,deckY,cy:yMid+hm/2};
 }
 function place(id,x,y,r,up,z){
   const e=EL[id];
@@ -357,79 +395,118 @@ function place(id,x,y,r,up,z){
   e.style.zIndex=z;
   e.classList.toggle('stk',z<100&&z>=10);
 }
-function handPos(p,i,n){
-  const {W,cw,g}=G,tot=n*cw+(n-1)*g;
-  return [W/2-tot/2+i*(cw+g),p?G.yTop:G.yBot];
+function handPlace(p,i,len){
+  const r=rel(p),{W,cw,ch,g,pad}=G,k=i-(len-1)/2;
+  if(r==='b'){const tot=len*cw+(len-1)*g;return [W/2-tot/2+i*(cw+g),G.yBot,k*3]}
+  if(r==='t'){const s=cw*.5,tot=cw+(len-1)*s;return [W/2-tot/2+i*s,G.yTop,-k*3]}
+  const cy=G.cy+k*cw*.45,cx=r==='l'?pad+ch/2:W-pad-ch/2;
+  return [cx-cw/2,cy-ch/2,r==='l'?90:-90];
+}
+function tablePlace(p){
+  const r=rel(p),{W,cw,ch}=G;
+  const o=S.n===2?{b:[-.35,.14,-5],t:[.35,-.14,6]}[r]:{b:[0,.17,-4],t:[0,-.17,5],l:[-.62,0,-8],r:[.62,0,8]}[r];
+  return [W/2-cw/2+o[0]*cw,G.cy-ch/2+o[1]*ch,o[2]];
+}
+function pileSpot(p){
+  const {W,cw,pad}=G;
+  const r=S.n===4?(team(p)===team(S.me)?'b':'t'):rel(p);
+  if(S.n===3&&r==='l')return [pad,G.yTop];
+  if(r==='b')return [W-pad-cw,G.yBot];
+  return [W-pad-cw,G.yTop];
+}
+function hideUnused(){
+  const used=new Set([...S.deck,...S.hands.flat(),...S.table.map(t=>t.id),...S.piles.flat()]);
+  for(const id of IDS)EL[id].style.visibility=used.has(id)?'':'hidden';
 }
 function layout(now){
   if(!S)return;
   now=now||FF;
   geo();
   if(now)felt.classList.add('now');
-  const {W,cw,ch,pad,hm}=G;
+  hideUnused();
+  const {W,cw,ch,pad}=G;
   S.deck.forEach((id,i)=>{
     if(i===0&&S.brisOut)place(id,G.deckX+cw*.42,G.deckY,90,true,5);
     else place(id,G.deckX-i*.22,G.deckY-i*.3,0,false,10+i);
   });
-  S.hands.forEach((h,p)=>h.forEach((id,i)=>{
-    const [x,y]=handPos(p,i,h.length);
-    place(id,x,y,(i-(h.length-1)/2)*(p?-3:3),p===0,200+i);
+  if(!S.idle)S.hands.forEach((h,p)=>h.forEach((id,i)=>{
+    const [x,y,r]=handPlace(p,i,h.length);
+    place(id,x,y,r,p===S.me,200+i);
   }));
-  S.table.forEach((t,k)=>place(t.id,t.p?W/2-cw*.15:W/2-cw*.85,t.p?G.yMid:G.yMid+hm-ch,t.p?6:-5,true,300+k));
-  S.piles.forEach((pl,p)=>pl.forEach((id,i)=>place(id,W-pad-cw-i*.15,(p?G.yTop:G.yBot)-i*.25,(i*37)%9-4,false,20+i)));
+  S.table.forEach((t,k)=>{const [x,y,r]=tablePlace(t.p);place(t.id,x,y,r,true,300+k)});
+  const spots={};
+  S.piles.forEach((pl,p)=>{
+    const [x,y]=pileSpot(p),key=x+','+y;
+    pl.forEach(id=>{const i=spots[key]=(spots[key]||0)+1;place(id,x-i*.15,y-i*.25,(i*37)%9-4,false,20+Math.min(i,79))});
+  });
+  const mine=S.idle?[]:S.hands[S.me];
   for(const id of IDS){
-    const mine=S.hands[0].includes(id),e=EL[id];
-    e.classList.toggle('mine',mine);
-    if(mine){e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',nm(id))}
+    const m=mine.includes(id),e=EL[id];
+    e.classList.toggle('mine',m);
+    if(m){e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',nm(id))}
     else{e.removeAttribute('tabindex');e.removeAttribute('role');e.removeAttribute('aria-label')}
   }
-  badges();
-  if(now){void felt.offsetWidth;felt.classList.remove('now')}
-}
-function badges(){
-  if(!S||!G.cw)return;
-  const {W,cw,ch,pad}=G;
   const db=$('db');
   db.hidden=!S.brisOut||S.deck.length<2;
   db.textContent=S.deck.length;
   db.style.left=(G.deckX+cw/2)+'px';db.style.top=(G.deckY+ch-28)+'px';
-  [0,1].forEach(p=>{
-    const b=$('pb'+p);
-    b.textContent=O.show?`${score(p)} punti`:`${S.piles[p].length} carte`;
-    b.style.left=(W-pad-cw/2)+'px';b.style.top=((p?G.yTop:G.yBot)+ch-28)+'px';
+  document.querySelectorAll('#labs .lab').forEach(l=>{
+    const p=+l.dataset.p,r=rel(p);
+    l.style.left=l.style.right='auto';
+    if(r==='b'){l.style.left=pad+4+'px';l.style.top=(G.yBot+ch/2)+'px'}
+    else if(r==='t'){if(S.n===4)l.style.left=(W/2+cw+12)+'px';else l.style.left=pad+4+'px';l.style.top=(G.yTop+ch/2)+'px'}
+    else if(r==='l'){l.style.left=pad+4+'px';l.style.top=(G.yMid-6)+'px'}
+    else{l.style.right=pad+4+'px';l.style.top=(G.yMid-6)+'px'}
   });
-  const chip=$('chip');
-  chip.hidden=!S.brisOut;
-  chip.innerHTML=`<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#s-${S.bs}"/></svg><span><small>Briscola</small><b>${SN[S.bs]}</b></span>`;
-  chip.style.top=(G.yMid+G.hm/2)+'px';
-  $('lab1').style.top=(G.yTop+ch/2)+'px';
-  $('lab0').style.top=(G.yBot+ch/2)+'px';
   $('msg').style.top=G.yMsg+'px';
+  renderBoard();
+  if(now){void felt.offsetWidth;felt.classList.remove('now')}
 }
-function setTurn(p){$('lab0').classList.toggle('turn',p===0);$('lab1').classList.toggle('turn',p===1)}
+function renderLabels(){
+  $('labs').innerHTML=S&&!S.idle?S.seats.map((s,p)=>`<div class="lab" data-p="${p}"><i></i><span>${esc(p===S.me?'Tu':s.name)}</span></div>`).join(''):'';
+  markOnline();
+}
+function setTurn(p){document.querySelectorAll('#labs .lab').forEach(l=>l.classList.toggle('turn',+l.dataset.p===p))}
+function markOnline(){
+  if(!S||S.idle)return;
+  document.querySelectorAll('#labs .lab').forEach(l=>{const p=+l.dataset.p;l.classList.toggle('off',S.seats[p].kind==='remote'&&!seatOnline(p))});
+}
+function renderBoard(){
+  const b=$('board');
+  if(!S||S.idle){b.innerHTML='';return}
+  let h='';
+  if(S.brisOut)h+=`<span class="pc"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#s-${S.bs}"/></svg><span>Briscola <b>${SN[S.bs]}</b></span></span>`;
+  h+=teams().map(t=>`<span class="pc${team(S.me)===t?' mine':''}"><span>${esc(tname(t))}${S.n!==4&&S.seats[t].kind==='bot'?' <small>computer</small>':''}</span><b>${O.show?tscore(t)+' punti':tcards(t)+' carte'}</b></span>`).join('');
+  b.innerHTML=h;
+}
 
 /* ---------- storico ---------- */
 const mini=id=>`<span class="mc"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#s-${C[id].s}"/></svg>${VN[C[id].v]}</span>`;
 function renderLog(){
-  const on=esc(Oname());
-  $('log').innerHTML=LOG.length
-    ?`<li class="head"><span>#</span><span>Tu</span><span>${on}</span><span>Presa</span></li>`+LOG.map(l=>`<li class="${l.w?'opp':'you'}"><span class="n">${l.n}</span>${mini(l.you)}${mini(l.cpu)}<b>${l.w?on:'Tu'}${l.gain?' +'+l.gain:''}</b></li>`).join('')
-    :`<li class="empty">Le mani della partita compariranno qui, dalla più recente.</li>`;
+  const lg=$('log');
+  if(!S||S.idle||!LOG.length){lg.innerHTML=`<li class="empty">Le mani della partita compariranno qui, dalla più recente.</li>`;return}
+  const order=[...Array(S.n).keys()].map(i=>(S.me+i)%S.n);
+  lg.style.setProperty('--n',S.n);
+  lg.innerHTML=`<li class="head"><span>#</span>${order.map(p=>`<span>${esc(sname(p))}</span>`).join('')}<span>Presa</span></li>`+
+    LOG.map(l=>{const m=new Map(l.cards);return `<li class="${team(l.w)===team(S.me)?'you':'opp'}"><span class="n">${l.n}</span>${order.map(p=>m.has(p)?mini(m.get(p)):'<span></span>').join('')}<b>${esc(sname(l.w))}${l.gain?' +'+l.gain:''}</b></li>`}).join('');
 }
 
 /* ---------- intelligenza del computer ---------- */
-function cpuPick(){
+function cpuPick(p){
   const isB=id=>C[id].s===S.bs;
   const pen=id=>isB(id)?6+ST[C[id].v]*.8+pts(id)*.8:0;
-  const L=S.table.length?S.table[0].id:null;
+  const t=S.table;
   let best=null,bv=-1e9;
-  for(const id of S.hands[1]){
-    let v;
-    if(!L)v=-pts(id)-pen(id)-ST[C[id].v]*.05;
-    else{
-      const tot=pts(L)+pts(id);
-      v=beats(C[id],C[L])?tot-pen(id)+.01:-tot-pen(id)-ST[C[id].v]*.05;
-    }
+  if(!t.length){
+    for(const id of S.hands[p]){const v=-pts(id)-pen(id)-ST[C[id].v]*.05;if(v>bv){bv=v;best=id}}
+    return best;
+  }
+  const bi=t[bestIdx(t)],last=t.length===S.n-1,tp=t.reduce((a,x)=>a+pts(x.id),0);
+  const mate=S.n===4&&team(bi.p)===team(p);
+  for(const id of S.hands[p]){
+    const tot=tp+pts(id);let v;
+    if(beats(C[id],C[bi.id]))v=(mate?tot*.9:tot*(last?1:.75))-pen(id)+.01;
+    else v=mate?tot*(last?1:.6)-pen(id):-tot-pen(id)-ST[C[id].v]*.05;
     if(v>bv){bv=v;best=id}
   }
   return best;
@@ -439,8 +516,8 @@ function cpuPick(){
 function endFF(){if(FF){FF=false;layout(true)}}
 async function shuffleAnim(g,first){
   if(FF){layout(true);return}
-  geo();
-  const {W,cw,ch}=G,cx=W/2-cw/2,cy=G.yMid+(G.hm-ch)/2,ids=S.deck;
+  geo();hideUnused();
+  const {W,cw,ch}=G,cx=W/2-cw/2,cy=G.cy-ch/2,ids=S.deck;
   msg('Mischio le carte…');
   if(first)felt.classList.add('now');
   ids.forEach((id,i)=>{EL[id].classList.remove('win','mine');place(id,cx-i*.2,cy-i*.25,0,false,10+i)});
@@ -458,67 +535,81 @@ async function shuffleAnim(g,first){
 }
 async function deal(g){
   msg('Distribuisco le carte…');
-  let p=1-S.dealer;
-  for(let k=0;k<6;k++){S.hands[p].push(S.deck.pop());p=1-p;layout();await wait(210,g)}
+  let p=(S.dealer+1)%S.n;
+  for(let k=0;k<3*S.n;k++){S.hands[p].push(S.deck.pop());p=(p+1)%S.n;layout();await wait(S.n>2?150:210,g)}
   S.brisOut=true;layout();
   msg(`La briscola è il ${nm(S.bid)}`);
   await wait(1100,g);
 }
 function humanTurn(){
-  if(MODE==='online'&&ME.moves.length>S.mv[0])return Promise.resolve(ME.moves[S.mv[0]]);
+  if(MODE==='online'&&ME.moves.length>S.mv[S.me])return Promise.resolve(ME.moves[S.mv[S.me]]);
   endFF();
   felt.classList.add('yours');
   msg(S.table.length?'Tocca a te: rispondi':'Tocca a te: gioca una carta');
   saved=MODE==='cpu'?JSON.parse(JSON.stringify({S,LOG})):null;
   return new Promise(r=>{pick=r});
 }
-function oppMove(){return new Promise(res=>{waitOpp={k:S.mv[1],res};checkOpp()})}
-function checkOpp(){
-  if(!waitOpp||!S)return;
-  if(OPP&&OPP.game===ME.game&&OPP.seed===ME.seed&&OPP.moves.length>waitOpp.k){
-    const id=OPP.moves[waitOpp.k];
-    if(!S.hands[1].includes(id)){waitOpp=null;endFF();msg('Partita non sincronizzata: rientrate con lo stesso codice');return}
-    const w=waitOpp;waitOpp=null;w.res(id);return;
+function remoteMoves(p){
+  if(MODE!=='online')return null;
+  if(ME.host)return HMV[p]||[];
+  return TS&&TS.game===ME.game&&TS.seed===ME.seed?TS.mv[p]:null;
+}
+function seatOnline(p){
+  if(MODE!=='online'||!S)return true;
+  const s=S.seats[p];
+  if(s.kind!=='remote')return true;
+  if(ME.host){const seat=ME.seats[p];return !!(seat&&GS.has(seat.pid))}
+  return !!(TS&&TS.on[p]);
+}
+function remoteMove(p){return new Promise(res=>{waitR={p,k:S.mv[p],res};checkRemote()})}
+function checkRemote(){
+  if(!waitR||!S)return;
+  const {p,k}=waitR,arr=remoteMoves(p);
+  if(arr&&arr.length>k){
+    const id=arr[k];
+    if(!S.hands[p].includes(id)){waitR=null;endFF();msg('Partita non sincronizzata: rientrate con lo stesso codice');return}
+    const w=waitR;waitR=null;w.res(id);return;
   }
-  if(OPP)endFF();else layout(true);
-  msg(OPP?`${Oname()} sta scegliendo…`:`In attesa di ${oname()}…`);
+  const on=seatOnline(p);
+  if(on)endFF();else layout(true);
+  msg(on?`${S.seats[p].name} sta scegliendo…`:`In attesa di ${S.seats[p].name}…`);
 }
 async function play(p,id,g){
   S.hands[p].splice(S.hands[p].indexOf(id),1);
   S.table.push({p,id});S.mv[p]++;
   layout();
-  await wait(520,g);
+  await wait(S.n>2?420:520,g);
 }
 async function resolve(g){
-  const [t0,t1]=S.table;
-  const wi=beats(C[t1.id],C[t0.id])?1:0,w=S.table[wi].p,gain=pts(t0.id)+pts(t1.id);
+  const bi=bestIdx(S.table),w=S.table[bi].p,ids=S.table.map(t=>t.id),gain=ids.reduce((a,id)=>a+pts(id),0);
   await wait(250,g);
-  if(!FF)EL[S.table[wi].id].classList.add('win');
-  msg((w?`Prende ${oname()}`:'Prendi tu')+(gain?`: +${gain} punti`:': nessun punto'));
-  LOG.unshift({n:S.trick,you:(t0.p?t1:t0).id,cpu:(t0.p?t0:t1).id,w,gain});
+  if(!FF)EL[ids[bi]].classList.add('win');
+  const who=w===S.me?'Prendi tu':`Prende ${S.seats[w].name}`;
+  msg(who+(gain?`: +${gain} punti`:': nessun punto'));
+  LOG.unshift({n:S.trick,cards:S.table.map(t=>[t.p,t.id]),w,gain});
   renderLog();
   await wait(900,g);
-  EL[S.table[wi].id].classList.remove('win');
-  S.piles[w].push(t0.id,t1.id);S.table=[];
+  EL[ids[bi]].classList.remove('win');
+  S.piles[w].push(...ids);S.table=[];
   layout();
   await wait(480,g);
   if(S.deck.length){
-    for(const p of [w,1-w]){S.hands[p].push(S.deck.pop());layout();await wait(280,g)}
-    if(!S.deck.length){msg('Mazzo finito: ultime tre mani');await wait(700,g)}
+    for(let i=0;i<S.n;i++){S.hands[(w+i)%S.n].push(S.deck.pop());layout();await wait(S.n>2?200:280,g)}
+    if(!S.deck.length){msg('Mazzo finito: ultime mani');await wait(700,g)}
   }
   S.leader=w;S.trick++;
 }
 async function run(g){
   try{
     for(;;){
-      if(S.table.length<2){
-        const p=S.table.length?1-S.table[0].p:S.leader;
+      if(S.table.length<S.n){
+        const p=S.table.length?(S.table[0].p+S.table.length)%S.n:S.leader;
         if(!S.hands[p].length)break;
         setTurn(p);
-        let id;
-        if(p===0){id=await humanTurn();if(g!==gen)return}
-        else if(MODE==='cpu'){msg('Il computer sta scegliendo…');await wait(750,g);id=cpuPick()}
-        else{id=await oppMove();if(g!==gen)return}
+        const k=S.seats[p].kind;let id;
+        if(k==='me'){id=await humanTurn();if(g!==gen)return}
+        else if(k==='bot'){msg(`${S.seats[p].name} sta scegliendo…`);await wait(S.n>2?600:750,g);id=cpuPick(p)}
+        else{id=await remoteMove(p);if(g!==gen)return}
         await play(p,id,g);
         continue;
       }
@@ -530,28 +621,35 @@ async function run(g){
 }
 function end(){
   endFF();
-  const a=score(0),b=score(1);
   felt.classList.remove('yours');setTurn(-1);
-  const r=a>60?'w':a<60?'l':'d';
+  const ts=teams(),sc=ts.map(tscore),mt=team(S.me),top=Math.max(...sc),win=ts.filter(t=>sc[t]===top);
+  const r=win.length>1?(win.includes(mt)?'d':'l'):win[0]===mt?'w':'l';
   if(MODE==='cpu'){
     if(!S.counted){S.counted=true;REC[r]++;store('briscola.rec',REC)}
     saved=JSON.parse(JSON.stringify({S,LOG}));
   }else if(ME.counted!==ME.game){ME.counted=ME.game;ME.tally[r]++;persist()}
   S.over=true;
-  $('oh').textContent=a>60?'Hai vinto!':a<60?`Ha vinto ${oname()}`:'Pareggio, 60 a 60';
-  $('os').textContent=`Tu ${a} punti · ${Oname()} ${b} punti`+(a===120||b===120?' · cappotto!':'');
+  let h;
+  if(r==='w')h=S.n===4?'Avete vinto!':'Hai vinto!';
+  else if(r==='d')h='Pareggio';
+  else if(win.length>1)h='Pareggio tra '+win.map(tname).join(' e ');
+  else h=(S.n===4?'Hanno vinto ':'Ha vinto ')+tname(win[0]);
+  $('oh').textContent=h;
+  $('os').textContent=ts.map(t=>`${tname(t)} ${sc[t]}`).join(' · ')+(top===120?' · cappotto!':'');
   $('over').hidden=false;
   msg('Partita finita');
-  showRec();againUI();
+  showRec();againUI();renderBoard();
 }
 async function newGame(first){
   if(MODE!=='cpu')return;
-  const g=++gen;pick=null;waitOpp=null;FF=false;
-  $('over').hidden=true;felt.classList.remove('yours');setTurn(-1);
-  const dealer=S&&!S.online?1-S.dealer:(Math.random()<.5?0:1);
-  const deck=shuffle([...IDS]);
-  S={deck,hands:[[],[]],table:[],piles:[[],[]],leader:1-dealer,dealer,bid:deck[0],bs:C[deck[0]].s,brisOut:false,trick:1,over:false,counted:false,mv:[0,0]};
-  LOG=[];renderLog();
+  const g=++gen;pick=null;waitR=null;FF=false;
+  $('over').hidden=true;felt.classList.remove('yours');
+  const n=O.np;
+  const dealer=S&&!S.online&&!S.idle&&S.n===n?(S.dealer+1)%n:Math.floor(Math.random()*n);
+  const seats=[{name:'Tu',kind:'me'}];
+  for(let i=1;i<n;i++)seats.push({name:n===2?'Computer':BOTN[i-1],kind:'bot'});
+  S=makeState(n,0,seats,shuffle(deckFor(n)),dealer);
+  LOG=[];renderLog();renderLabels();setTurn(-1);
   try{await shuffleAnim(g,first);await deal(g)}catch(e){if(e===STALE)return;throw e}
   run(g);
 }
@@ -559,22 +657,48 @@ async function newGame(first){
 /* ---------- multiplayer ---------- */
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
 const ALPHA='abcdefghjkmnpqrstuvwxyz23456789';
-const newCode=()=>Array.from(crypto.getRandomValues(new Uint32Array(5)),n=>ALPHA[n%ALPHA.length]).join('');
+const rstr=k=>Array.from(crypto.getRandomValues(new Uint32Array(k)),n=>ALPHA[n%ALPHA.length]).join('');
 const persist=()=>{if(ME)store('briscola.online',ME,sessionStorage)};
-const pub=()=>{if(T&&ME)T.send({v:1,seat:ME.seat,name:ME.name,game:ME.game,seed:ME.seed,dealer:ME.dealer,moves:ME.moves,again:ME.again})};
-const nick=()=>($('nick').value.trim()||'Giocatore').slice(0,16);
-function clean(o){
-  if(!o||typeof o!=='object'||(o.seat!=='A'&&o.seat!=='B'))return null;
-  const mv=Array.isArray(o.moves)?o.moves:[];
-  if(mv.length>20||!mv.every(x=>typeof x==='string'&&Object.hasOwn(C,x)))return null;
-  return {seat:o.seat,name:String(o.name||'').replace(/[\u0000-\u001f]/g,'').slice(0,16)||'Avversario',game:o.game>>>0,seed:o.seed>>>0,dealer:o.dealer==='B'?'B':'A',moves:mv.slice(),again:o.again>>>0};
-}
+const nick=()=>cleanName($('nick').value);
 function onlSt(t){$('onlSt').textContent=t}
+function cleanTS(o){
+  if(!o||typeof o!=='object'||!o.host||![2,3,4].includes(o.n))return null;
+  const n=o.n;
+  const seats=(Array.isArray(o.seats)?o.seats:[]).slice(0,n).map(s=>({pid:String(s&&s.pid||'').slice(0,24),name:cleanName(s&&s.name),bot:!!(s&&s.bot)}));
+  const mv=[];
+  for(let i=0;i<n;i++){
+    const a=Array.isArray(o.mv)&&Array.isArray(o.mv[i])?o.mv[i]:[];
+    if(a.length>20||!a.every(validId))return null;
+    mv.push(a.slice());
+  }
+  const bools=x=>Array.from({length:n},(_,i)=>!!(Array.isArray(x)&&x[i]));
+  return {n,seats,game:o.game>>>0,seed:o.seed>>>0,dealer:(o.dealer>>>0)%n,mv,rd:bools(o.rd),on:bools(o.on)};
+}
+function cleanGS(o){
+  if(!o||typeof o!=='object'||o.host||typeof o.pid!=='string'||!o.pid)return null;
+  const mv=Array.isArray(o.moves)?o.moves:[];
+  if(mv.length>20||!mv.every(validId))return null;
+  return {pid:o.pid.slice(0,24),name:cleanName(o.name),game:o.game>>>0,moves:mv.slice(),again:o.again>>>0};
+}
+function ready(i){
+  const s=ME.seats[i];
+  if(!s)return false;
+  if(s.bot)return true;
+  if(s.pid===ME.pid)return ME.again===ME.game;
+  const g=GS.get(s.pid);return !!(g&&g.again===ME.game);
+}
+function pub(){
+  if(!T||!ME)return;
+  if(ME.host)T.send({v:2,host:1,n:ME.n,seats:ME.seats,game:ME.game,seed:ME.seed,dealer:ME.dealer,
+    mv:ME.seats.map((s,i)=>s.pid===ME.pid?ME.moves:(HMV[i]||[])),
+    rd:ME.seats.map((s,i)=>ready(i)),on:ME.seats.map(s=>s.bot||s.pid===ME.pid||GS.has(s.pid))});
+  else T.send({v:2,pid:ME.pid,name:ME.name,game:ME.game,moves:ME.moves,again:ME.again});
+}
 function showRec(){
   if(MODE==='online'&&ME){
-    const t=ME.tally,n=esc(Oname());
-    $('rec').innerHTML=`Online contro ${n}: vinte <b>${t.w}</b> · perse <b>${t.l}</b> · pari <b>${t.d}</b>`;
-    $('oser').textContent=`Serie: tu ${t.w} · ${Oname()} ${t.l}`+(t.d?` · pari ${t.d}`:'');
+    const t=ME.tally;
+    $('rec').innerHTML=`Online: vinte <b>${t.w}</b> · perse <b>${t.l}</b> · pari <b>${t.d}</b>`;
+    $('oser').textContent=`In questa serie: vinte ${t.w} · perse ${t.l}`+(t.d?` · pari ${t.d}`:'');
   }else{
     $('rec').innerHTML=`Contro il computer: vinte <b>${REC.w}</b> · perse <b>${REC.l}</b> · pari <b>${REC.d}</b>`;
     $('oser').textContent='';
@@ -583,112 +707,168 @@ function showRec(){
 function againUI(){
   const b=$('again');
   if(MODE!=='online'){b.disabled=false;b.textContent='Gioca ancora';return}
-  const mine=ME.again===ME.game,their=OPP&&OPP.game===ME.game&&OPP.again===ME.game;
+  const seats=ME.host?ME.seats:(TS?TS.seats:[]);
+  const rd=ME.host?seats.map((s,i)=>ready(i)):(TS?TS.rd:[]);
+  const wait=seats.filter((s,i)=>!rd[i]&&s.pid!==ME.pid).map(s=>s.name);
+  const mine=ME.again===ME.game;
   b.disabled=mine;
-  b.textContent=mine?`In attesa di ${oname()}…`:their?`${Oname()} è pronto: gioca ancora`:'Gioca ancora';
+  b.textContent=mine?(wait.length?`In attesa di ${wait.join(', ')}…`:'Si riparte…'):'Gioca ancora';
+}
+function lobbyUI(){
+  if(MODE!=='online'||!ME)return;
+  const seats=ME.host?ME.seats:(TS?TS.seats:ME.seats||[]);
+  const n=ME.n;
+  const on=i=>{const s=seats[i];if(!s)return false;if(s.bot||s.pid===ME.pid)return true;return ME.host?GS.has(s.pid):!!(TS&&TS.on[i])};
+  $('seatList').innerHTML=Array.from({length:n},(_,i)=>{
+    const s=seats[i];
+    if(!s)return `<li class="free">Posto libero</li>`;
+    const tag=s.pid===ME.pid?' <small>(tu)</small>':s.bot?' <small>computer</small>':on(i)?'':' <small>offline</small>';
+    const tm=n===4?` <small>· coppia ${i%2?'B':'A'}</small>`:'';
+    return `<li class="${on(i)?'':'off'}">${esc(s.name)}${tag}${tm}</li>`;
+  }).join('');
+  const started=ME.game>0;
+  $('fill').hidden=!(ME.host&&!started&&seats.length<n);
+  $('np').value=String(n);
+  $('np').disabled=!(ME.host&&!started);
+  if(!started&&S&&S.idle)msg(`In attesa dei giocatori: ${seats.length} su ${n}`);
+  markOnline();
 }
 function modeUI(){
   const on=MODE==='online';
   $('new').hidden=on;
   $('onlStart').hidden=on;$('onlOn').hidden=!on;
-  $('oppLab').textContent=on?Oname():'Computer';
-  $('lab1').classList.toggle('off',on&&!OPP);
   $('onlBtn').textContent=on?'Partita online':'Gioca online';
+  $('mk').textContent=`Crea una partita da ${O.np}`;
   if(on){
     $('codeOut').textContent=ME.code;
     const link=!IN_CLAUDE&&/^https?:/.test(location.protocol)?location.href.split('#')[0]+'#p-'+ME.code:'';
     $('linkOut').hidden=!link;$('linkOut').textContent=link;$('cpLink').hidden=!link;
-  }
+  }else{$('np').disabled=false;$('np').value=String(O.np)}
   $('onlNote').textContent=IN_CLAUDE
-    ?"Qui su Claude l'amico deve poter aprire questa pagina con il suo account: condividila con lui per nome o email, poi mandagli il codice."
-    :"Funziona tra due dispositivi qualsiasi con il codice o il link: la connessione è diretta tra i due browser.";
-  renderLog();showRec();
+    ?"Qui su Claude gli amici devono poter aprire questa pagina con il loro account: condividila con loro per nome o email, poi manda il codice."
+    :"Funziona tra dispositivi qualsiasi con il codice o il link: la connessione è diretta tra i browser, passando per chi ha creato la partita.";
+  showRec();lobbyUI();
 }
-function hostTick(){
-  if(ME.seat!=='A'||!OPP)return;
-  if(ME.game===0||(S&&S.over&&ME.again===ME.game&&OPP.game===ME.game&&OPP.again===ME.game)){
-    ME.game++;ME.seed=rand32();
-    ME.dealer=ME.game===1?(rand32()&1?'A':'B'):(ME.dealer==='A'?'B':'A');
-    ME.moves=[];ME.again=0;persist();pub();startOnline();
+function hostNewGame(){
+  ME.game++;ME.seed=rand32();
+  ME.dealer=ME.game===1?rand32()%ME.n:(ME.dealer+1)%ME.n;
+  ME.moves=[];ME.again=0;HMV=[];persist();pub();lobbyUI();startOnline();
+}
+function hostCheck(){
+  if(!ME||!ME.host)return;
+  if(ME.game===0){if(ME.seats.length===ME.n)hostNewGame();return}
+  if(S&&S.over&&ME.seats.every((s,i)=>ready(i)))hostNewGame();
+}
+function onGuests(list){
+  GS=new Map();
+  for(const raw of list){const g=cleanGS(raw);if(g)GS.set(g.pid,g)}
+  for(const g of GS.values()){
+    let i=ME.seats.findIndex(s=>s.pid===g.pid);
+    if(i<0&&ME.game===0&&ME.seats.length<ME.n){ME.seats.push({pid:g.pid,name:g.name,bot:false});i=ME.seats.length-1}
+    if(i<0)continue;
+    ME.seats[i].name=g.name;
+    if(ME.game>0&&g.game===ME.game&&g.moves.length>=(HMV[i]||[]).length)HMV[i]=g.moves;
   }
+  persist();pub();lobbyUI();
+  const k=ME.seats.filter(s=>!s.bot&&s.pid!==ME.pid&&GS.has(s.pid)).length;
+  onlSt(ME.game?`Giocatori collegati: ${k+1}.`:`In attesa dei giocatori: ${ME.seats.length} su ${ME.n}. Manda il codice agli amici.`);
+  hostCheck();
+  checkRemote();
+  if(S&&S.over)againUI();
 }
-function onOpp(raw){
-  const o=raw?clean(raw):null,k=JSON.stringify(o);
-  if(k===lastOpp)return;lastOpp=k;
-  const had=!!OPP;OPP=o;
-  if(o){ME.oname=o.name;persist()}
-  modeUI();
-  if(!o){
-    onlSt(had?`${Oname()} si è disconnesso. Aspetto che rientri…`:'In attesa del tuo avversario: mandagli il codice.');
-    if(waitOpp)msg(`In attesa di ${oname()}…`);
+function onHost(raw){
+  const t=raw?cleanTS(raw):null;
+  TS=t;
+  if(!t){
+    onlSt("Non trovo chi ha creato la partita: aspetto che si colleghi…");
+    if(waitR)checkRemote();
+    lobbyUI();return;
+  }
+  ME.n=t.n;ME.seats=t.seats;
+  const i=t.seats.findIndex(s=>s.pid===ME.pid);
+  if(i<0){
+    lobbyUI();
+    onlSt(t.game>0||t.seats.length>=t.n?'Questa partita è piena o è già iniziata.':'Entro nella partita…');
+    if(S&&S.idle)idleTable('In attesa dei giocatori…');
     return;
   }
-  onlSt(`Connesso con ${o.name}.`);
-  if(ME.seat==='A')hostTick();
-  else if(o.game>0&&(o.game!==ME.game||o.seed!==ME.seed)){
-    ME.game=o.game;ME.seed=o.seed;ME.dealer=o.dealer;ME.moves=[];ME.again=0;persist();pub();startOnline();return;
+  ME.seat=i;
+  onlSt(t.game?'Collegato alla partita.':`Sei dentro. In attesa dei giocatori: ${t.seats.length} su ${t.n}.`);
+  if(t.game>0&&(t.game!==ME.game||t.seed!==ME.seed)){
+    ME.game=t.game;ME.seed=t.seed;ME.dealer=t.dealer;ME.moves=(t.mv[i]||[]).slice();ME.again=0;
+    persist();pub();lobbyUI();startOnline();return;
   }
-  checkOpp();
+  if(t.game===ME.game&&t.mv[i].length>ME.moves.length){ME.moves=t.mv[i].slice();persist()}
+  if(!t.game&&(!S||!S.idle||S.n!==t.n))idleTable('');
+  persist();lobbyUI();checkRemote();
   if(S&&S.over)againUI();
 }
 async function startOnline(){
-  const g=++gen;pick=null;waitOpp=null;
-  $('over').hidden=true;felt.classList.remove('yours');setTurn(-1);
-  const dl=ME.dealer===ME.seat?0:1;
-  const deck=seeded([...IDS],ME.seed);
-  S={deck,hands:[[],[]],table:[],piles:[[],[]],leader:1-dl,dealer:dl,bid:deck[0],bs:C[deck[0]].s,brisOut:false,trick:1,over:false,mv:[0,0],online:true};
-  LOG=[];renderLog();
-  FF=ME.moves.length>0||!!(OPP&&OPP.game===ME.game&&OPP.moves.length>0);
+  const g=++gen;pick=null;waitR=null;
+  $('over').hidden=true;felt.classList.remove('yours');
+  const n=ME.n,seats=ME.seats,me=seats.findIndex(s=>s.pid===ME.pid);
+  if(me<0)return;
+  S=makeState(n,me,seats.map(s=>({name:s.name,kind:s.pid===ME.pid?'me':s.bot?'bot':'remote'})),seeded(deckFor(n),ME.seed),ME.dealer);
+  S.online=true;
+  LOG=[];renderLog();renderLabels();setTurn(-1);
+  FF=ME.moves.length>0||seats.some((s,i)=>(remoteMoves(i)||[]).length>0);
   try{await shuffleAnim(g);await deal(g)}catch(e){if(e===STALE)return;throw e}
   run(g);
 }
 function idleTable(t){
-  gen++;pick=null;waitOpp=null;FF=false;
-  $('over').hidden=true;felt.classList.remove('yours');setTurn(-1);
-  S={deck:[...IDS],hands:[[],[]],table:[],piles:[[],[]],leader:0,dealer:0,bid:IDS[0],bs:'c',brisOut:false,trick:1,over:false,mv:[0,0],online:true};
+  gen++;pick=null;waitR=null;FF=false;
+  $('over').hidden=true;felt.classList.remove('yours');
+  const n=ME?ME.n:O.np;
+  S=makeState(n,0,Array.from({length:n},()=>({name:'',kind:'remote'})),deckFor(n),0);
+  S.idle=true;S.online=true;
   for(const id of IDS)EL[id].classList.remove('win');
-  LOG=[];renderLog();layout();msg(t);
+  LOG=[];renderLog();renderLabels();layout();
+  msg(t||`In attesa dei giocatori: ${ME?(ME.seats||[]).length:1} su ${n}`);
 }
 async function connect(){
-  MODE='online';OPP=null;lastOpp='';saved=null;
+  MODE='online';TS=null;GS=new Map();HMV=[];saved=null;
   persist();modeUI();
   $('onl').hidden=false;$('onlBtn').setAttribute('aria-expanded','true');
   try{if(location.hash!=='#p-'+ME.code)location.hash='p-'+ME.code}catch(e){}
-  if(ME.game===0)idleTable(ME.seat==='A'?'In attesa del tuo avversario…':'Mi collego alla partita…');
+  if(ME.game===0)idleTable(ME.host?'':'Mi collego alla partita…');
   onlSt('Connessione in corso…');
-  const t=IN_CLAUDE?await roomT(ME.code):await peerT(ME.code,ME.seat==='A');
-  if(!ME||MODE!=='online')return t&&t.close();
+  const t=IN_CLAUDE?await roomT(ME.code,ME.host):await peerT(ME.code,ME.host);
+  if(!ME||MODE!=='online'){if(t)t.close();return}
   if(!t){onlSt(IN_CLAUDE?"Il gioco online non è disponibile in questa vista: serve essere entrati con un account che può aprire la pagina.":"Non riesco a collegarmi. Controlla la connessione a internet e riprova.");return}
   T=t;
-  T.listen(onOpp,()=>{if(MODE==='online'&&!OPP)onlSt(ME.seat==='A'?'In attesa del tuo avversario: mandagli il codice.':'Cerco la partita…')});
+  T.listen(ME.host?onGuests:onHost);
   pub();
-  onlSt(ME.seat==='A'?'In attesa del tuo avversario: mandagli il codice.':'Cerco la partita…');
-  if(ME.game>0)startOnline();
+  onlSt(ME.host?`In attesa dei giocatori: ${ME.seats.length} su ${ME.n}. Manda il codice agli amici.`:'Cerco la partita…');
+  if(ME.game>0&&ME.seats.some(s=>s.pid===ME.pid))startOnline();
 }
 function goOnline(host,code){
   if(T){T.close();T=null}
   O.nick=nick();store('briscola.opts',O);
-  ME={v:1,code,seat:host?'A':'B',name:O.nick,game:0,seed:0,dealer:'A',moves:[],again:0,oname:'',tally:{w:0,l:0,d:0},counted:0};
+  const pid=rstr(10);
+  ME={v:2,code,host,pid,name:O.nick,n:O.np,seat:host?0:-1,game:0,seed:0,dealer:0,moves:[],again:0,tally:{w:0,l:0,d:0},counted:0,seats:host?[{pid,name:O.nick,bot:false}]:[]};
   connect();
 }
 function leaveOnline(){
   if(T){T.close();T=null}
   try{sessionStorage.removeItem('briscola.online')}catch(e){}
-  ME=null;OPP=null;MODE='cpu';
+  ME=null;TS=null;MODE='cpu';
   try{if(location.hash)location.hash=''}catch(e){}
-  onlSt('Crea una partita e manda il codice al tuo amico, oppure scrivi il codice che ti ha mandato.');
+  onlSt('Scegli quanti giocatori, crea una partita e manda il codice agli amici, oppure scrivi il codice che ti hanno mandato.');
+  $('seatList').innerHTML='';$('fill').hidden=true;
   modeUI();newGame();
 }
-async function roomT(code){
+async function roomT(code,host){
   try{
     const room=await window.claude.use('room');
     if(!room)return null;
     const r=await room.join('br-'+code);
-    let fn=()=>{},st=()=>{};
-    const pick=ps=>ps.find(p=>!p.sameTab&&p.presence&&p.presence.br&&p.presence.br.seat!==ME?.seat);
-    r.onPeers(ch=>{const o=pick(ch.peers);fn(o?o.presence.br:null)},()=>st(false));
-    r.onConnection(c=>st(c));
-    return {send:s=>{r.presence({br:s}).catch(()=>{})},listen:(f,s)=>{fn=f;st=s;const o=pick(r.peers());if(o)f(o.presence.br)},close:()=>{r.leave().catch(()=>{})}};
+    let fn=()=>{};
+    const deliver=ps=>{
+      if(host)fn(ps.filter(p=>!p.sameTab&&p.presence&&p.presence.br&&!p.presence.br.host).map(p=>p.presence.br));
+      else{const h=ps.find(p=>!p.sameTab&&p.presence&&p.presence.br&&p.presence.br.host);fn(h?h.presence.br:null)}
+    };
+    r.onPeers(ch=>deliver(ch.peers),()=>{});
+    return {send:s=>{r.presence({br:s}).catch(()=>{})},listen:f=>{fn=f;deliver(r.peers())},close:()=>{r.leave().catch(()=>{})}};
   }catch(e){return null}
 }
 function loadPeer(){
@@ -703,47 +883,72 @@ async function peerT(code,host){
   try{await loadPeer()}catch(e){return null}
   if(!window.Peer)return null;
   const pid='briscola-it-'+code;
-  let peer=null,conn=null,last=null,dead=false,dialing=false,fn=()=>{},st=()=>{};
+  let peer=null,last=null,dead=false,fn=()=>{};
+  const keep=()=>{if(!dead)setTimeout(()=>{if(!dead&&peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()},2000)};
+  if(host){
+    const conns=new Map(),states=new Map();
+    const emit=()=>fn([...states.values()]);
+    const make=()=>{
+      if(dead)return;
+      peer=new Peer(pid);
+      peer.on('connection',c=>{
+        c.on('open',()=>{conns.set(c.peer,c);if(last)c.send(last)});
+        c.on('data',d=>{states.set(c.peer,d);emit()});
+        const lost=()=>{conns.delete(c.peer);if(states.delete(c.peer))emit()};
+        c.on('close',lost);c.on('error',lost);
+      });
+      peer.on('error',e=>{if(!dead&&e.type==='unavailable-id'){peer.destroy();setTimeout(make,3000)}});
+      peer.on('disconnected',keep);
+    };
+    make();
+    return {send:s=>{last=s;for(const c of conns.values())if(c.open)c.send(s)},listen:f=>{fn=f},close:()=>{dead=true;if(peer)peer.destroy()}};
+  }
+  let conn=null,dialing=false;
   const attach=c=>{
-    c.on('open',()=>{dialing=false;if(conn&&conn!==c){const o=conn;conn=c;o.close()}conn=c;st(true);if(last)c.send(last)});
+    c.on('open',()=>{dialing=false;if(conn&&conn!==c){const o=conn;conn=c;o.close()}conn=c;if(last)c.send(last)});
     c.on('data',d=>{if(conn===c)fn(d)});
-    const lost=()=>{dialing=false;if(conn===c){conn=null;st(false);fn(null)}if(!host&&!dead)setTimeout(dial,2500)};
+    const lost=()=>{dialing=false;if(conn===c){conn=null;fn(null)}if(!dead)setTimeout(dial,2500)};
     c.on('close',lost);c.on('error',lost);
   };
   const dial=()=>{if(dead||conn||dialing||!peer||peer.destroyed||peer.disconnected)return;dialing=true;attach(peer.connect(pid,{reliable:true}))};
-  const make=()=>{
-    if(dead)return;
-    peer=host?new Peer(pid):new Peer();
-    peer.on('open',()=>{st(!!conn);if(!host)dial()});
-    if(host)peer.on('connection',c=>attach(c));
-    peer.on('error',e=>{
-      if(dead)return;
-      if(e.type==='peer-unavailable'){dialing=false;if(!OPP)onlSt(`Partita ${code} non trovata: controllo di nuovo tra poco…`);setTimeout(dial,3000)}
-      else if(e.type==='unavailable-id'){peer.destroy();setTimeout(make,3000)}
-    });
-    peer.on('disconnected',()=>{if(!dead)setTimeout(()=>{if(!dead&&!peer.destroyed&&peer.disconnected)peer.reconnect()},2000)});
-  };
-  make();
-  return {send:s=>{last=s;if(conn&&conn.open)conn.send(s)},listen:(f,s)=>{fn=f;st=s},close:()=>{dead=true;if(peer)peer.destroy()}};
+  peer=new Peer();
+  peer.on('open',()=>dial());
+  peer.on('error',e=>{if(dead)return;if(e.type==='peer-unavailable'){dialing=false;if(!TS)onlSt(`Partita ${code} non trovata: riprovo tra poco…`);setTimeout(dial,3000)}});
+  peer.on('disconnected',keep);
+  return {send:s=>{last=s;if(conn&&conn.open)conn.send(s)},listen:f=>{fn=f},close:()=>{dead=true;if(peer)peer.destroy()}};
 }
 
 /* ---------- input ---------- */
 function choose(id){
-  if(!pick||!S.hands[0].includes(id))return;
+  if(!pick||!S||!S.hands[S.me].includes(id))return;
   const f=pick;pick=null;felt.classList.remove('yours');
   if(MODE==='online'){ME.moves.push(id);persist();pub()}
   f(id);
 }
 layer.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)choose(c.dataset.id)});
 layer.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('mine')){e.preventDefault();choose(e.target.dataset.id)}});
-document.addEventListener('keydown',e=>{if(/^[1-3]$/.test(e.key)&&S&&!e.target.closest('select,input'))choose(S.hands[0][+e.key-1])});
+document.addEventListener('keydown',e=>{if(/^[1-3]$/.test(e.key)&&S&&!S.idle&&!e.target.closest('select,input'))choose(S.hands[S.me][+e.key-1])});
 $('new').addEventListener('click',()=>newGame());
 $('again').addEventListener('click',()=>{
   if(MODE==='cpu')return newGame();
-  ME.again=ME.game;persist();pub();againUI();hostTick();
+  ME.again=ME.game;persist();pub();againUI();hostCheck();
+});
+$('np').addEventListener('change',e=>{
+  const v=+e.target.value;
+  if(MODE==='online'){
+    if(ME&&ME.host&&ME.game===0){ME.n=v;ME.seats=ME.seats.slice(0,v);persist();pub();idleTable('');lobbyUI();hostCheck()}
+    return;
+  }
+  O.np=v;store('briscola.opts',O);modeUI();newGame();
+});
+$('fill').addEventListener('click',()=>{
+  if(!ME||!ME.host||ME.game>0)return;
+  let b=0;
+  while(ME.seats.length<ME.n){ME.seats.push({pid:'bot-'+b,name:BOTN[b%BOTN.length],bot:true});b++}
+  hostNewGame();
 });
 $('onlBtn').addEventListener('click',()=>{const h=!$('onl').hidden;$('onl').hidden=h;$('onlBtn').setAttribute('aria-expanded',String(!h));if(!h)$('nick').focus()});
-$('mk').addEventListener('click',()=>goOnline(true,newCode()));
+$('mk').addEventListener('click',()=>goOnline(true,rstr(5)));
 const joinCode=()=>{
   const c=$('codeIn').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');
   if(!/^[a-z0-9]{5}$/.test(c)){onlSt('Il codice è di 5 lettere o cifre.');$('codeIn').focus();return}
@@ -751,7 +956,10 @@ const joinCode=()=>{
 };
 $('jn').addEventListener('click',joinCode);
 $('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinCode()});
-$('nick').addEventListener('change',()=>{O.nick=nick();store('briscola.opts',O);if(ME){ME.name=O.nick;persist();pub()}});
+$('nick').addEventListener('change',()=>{
+  O.nick=nick();store('briscola.opts',O);
+  if(ME){ME.name=O.nick;if(ME.host&&ME.seats[0])ME.seats[0].name=O.nick;persist();pub();lobbyUI()}
+});
 $('leave').addEventListener('click',leaveOnline);
 const copy=(t,b)=>{const was=b.textContent;navigator.clipboard.writeText(t).then(()=>{b.textContent='Copiato';setTimeout(()=>b.textContent=was,1500)},()=>{b.textContent='Copia non riuscita';setTimeout(()=>b.textContent=was,1500)})};
 $('cpCode').addEventListener('click',e=>copy(ME?.code||'',e.currentTarget));
@@ -767,14 +975,14 @@ $('vals').innerHTML=[['Asso',11],['Tre',10],['Re',4],['Cavallo',3],['Fante',2],[
 
 /* ---------- avvio (con ripristino dopo un aggiornamento) ---------- */
 function start(d){
-  applyOpts();$('nick').value=O.nick||'';
+  applyOpts();$('nick').value=O.nick||'';$('np').value=String(O.np);
   const hm=(location.hash||'').match(/^#p-([a-z0-9]{5})$/);
   const ses=load('briscola.online',{},sessionStorage);
-  if(ses.code&&ses.tally&&(!hm||hm[1]===ses.code)){ME=ses;connect();return}
+  if(ses.v===2&&ses.code&&ses.pid&&ses.tally&&(!hm||hm[1]===ses.code)){ME=ses;connect();return}
   if(hm){$('codeIn').value=hm[1];modeUI();goOnline(false,hm[1]);return}
   modeUI();
-  if(d&&d.S&&Array.isArray(d.S.deck)&&!d.S.online){
-    S=d.S;S.mv=S.mv||[0,0];LOG=d.LOG||[];renderLog();layout(true);
+  if(d&&d.S&&d.S.n&&Array.isArray(d.S.seats)&&!d.S.online&&!d.S.idle){
+    S=d.S;LOG=d.LOG||[];renderLog();renderLabels();layout(true);
     if(S.over)end();else run(++gen);
   }else{renderLog();newGame(true)}
 }
