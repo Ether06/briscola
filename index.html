@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Briscola</title>
+<meta name="claude:search" content="Gioco di carte della Briscola online, contro il computer oppure contro un amico in multiplayer con un codice partita, con un mazzo napoletano da 40 carte disegnato a mano: coppe, denari, spade e bastoni. Il mischio, la distribuzione, la pesca dopo ogni mano e la presa sono automatici; si sceglie solo la carta da giocare. Tavolo in panno rosso vino con bordo in legno, punteggio, storico delle mani e regole. Gioco di carte italiano simile a scopa e tressette.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#22150e;--ink:#f7eedc;--mute:#cdb99a;--gold:#eab84c;--card:#fbf6ea;--t:.42s}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+header.band{padding-bottom:14px;background:linear-gradient(#34200f,var(--bg))}
+header .wrap{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between}
+h1{font:400 clamp(38px,6vw,52px)/1.05 "DM Serif Display",Georgia,serif;margin:0}
+.sub{margin:6px 0 0;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,select{font:inherit;font-size:16px;min-height:44px;border-radius:999px;border:1px solid #6b4a33;background:#3a2517;color:var(--ink);padding:0 18px;cursor:pointer}
+button.main{background:var(--gold);color:#2a1608;border-color:var(--gold);font-weight:800}
+button:hover{filter:brightness(1.08)}
+button:disabled{opacity:.6;cursor:default;filter:none}
+button[hidden]{display:none}
+input[type=text]{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid #6b4a33;background:#1b100a;color:var(--ink);padding:0 12px;width:11em}
+button:focus-visible,select:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2px}
+label.chk{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer;color:var(--mute)}
+label.chk input{width:20px;height:20px;accent-color:var(--gold)}
+.rec{color:var(--mute);font-size:14px;margin:4px 0 0}
+.rec b{color:var(--ink)}
+.onl{width:100%;background:#2f1d12;border:1px solid #6b4a33;border-radius:18px;padding:16px 18px;display:grid;gap:12px}
+.onl[hidden],.onl [hidden]{display:none!important}
+.onl .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.onl label{color:var(--mute)}
+.onl .or{color:var(--mute)}
+.onl .code{font:400 34px/1 "DM Serif Display",Georgia,serif;letter-spacing:.08em;color:var(--gold)}
+.onl .st{margin:0;color:var(--mute)}
+.onl .st b{color:var(--ink)}
+.onl .link{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.onl .note{margin:0;font-size:14px;color:var(--mute);max-width:70ch}
+main.band{padding-top:6px}
+.rim{max-width:1000px;margin:0 auto;padding:clamp(7px,1.5vw,16px);border-radius:28px;background:linear-gradient(160deg,#6e4223,#3e2413 55%,#5c371c);box-shadow:0 22px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16)}
+.felt{position:relative;height:460px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse 80% 70% at 50% 45%,#a52b3f 0,#7a1626 55%,#540e1a 100%);box-shadow:inset 0 0 0 2px rgba(234,184,76,.35),inset 0 0 70px rgba(0,0,0,.45);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.felt::before{content:"";position:absolute;inset:8px;border:1px dashed rgba(234,184,76,.22);border-radius:12px;pointer-events:none}
+.card{position:absolute;left:0;top:0;width:var(--cw,80px);height:var(--ch,130px);transition:transform var(--t) cubic-bezier(.25,.8,.25,1);perspective:800px}
+.felt.now .card,.felt.now .in{transition:none!important}
+.in{position:absolute;inset:0;transition:transform var(--t) ease;transform-style:preserve-3d}
+.card.down .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:calc(var(--cw,80px)*.09);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 1px 1px rgba(0,0,0,.3),0 6px 14px rgba(0,0,0,.3);overflow:hidden}
+.front{background:var(--card)}
+.front svg{display:block;width:100%;height:100%}
+.front text{font-family:"DM Serif Display",Georgia,serif}
+.back{transform:rotateY(180deg);background-color:#1f3f73;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.09) 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,rgba(234,184,76,.28) 0 2px,transparent 2px 9px);border:calc(var(--cw,80px)*.06) solid var(--card)}
+.back::after{content:"";position:absolute;inset:30% 20%;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle,var(--gold) 0 16%,#7a1626 17% 62%,#1f3f73 63%)}
+.felt.yours .card.mine{cursor:pointer}
+.felt.yours .card.mine:hover .in,.felt.yours .card.mine:focus-visible .in{transform:translateY(-14%)}
+.card.stk .face{box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.card.win .front{box-shadow:0 0 0 3px var(--gold),0 0 24px rgba(234,184,76,.85)}
+.lab{position:absolute;left:16px;transform:translateY(-50%);display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:#f3dcc0;z-index:2;max-width:30%}
+.lab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lab i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.22);flex:none}
+.lab.turn i{background:var(--gold);box-shadow:0 0 0 5px rgba(234,184,76,.28)}
+.lab.off{opacity:.5}
+.narrow .lab span{display:none}
+.badge{position:absolute;transform:translateX(-50%);background:rgba(20,8,6,.8);color:#fff;font-size:13px;font-weight:800;padding:2px 9px;border-radius:999px;z-index:150;white-space:nowrap;pointer-events:none}
+.badge[hidden],.chip[hidden]{display:none}
+.chip{position:absolute;right:16px;transform:translateY(-50%);display:flex;align-items:center;gap:8px;background:rgba(20,8,6,.5);border:1px solid rgba(234,184,76,.45);padding:6px 10px;border-radius:12px;line-height:1.15;z-index:2}
+.chip svg{width:28px;height:28px;flex:none}
+.chip small{display:block;font-size:13px;color:var(--mute)}
+.chip b{display:block;font-size:15px}
+.narrow .chip{right:10px;padding:5px 7px}
+.msg{position:absolute;left:50%;transform:translateX(-50%);height:34px;display:flex;align-items:center;padding:0 16px;border-radius:999px;background:rgba(20,8,6,.55);font-weight:700;font-size:15px;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;z-index:120}
+.over{position:absolute;inset:0;z-index:600;display:grid;place-items:center;background:rgba(36,8,14,.74)}
+.over[hidden]{display:none}
+.over .box{text-align:center;padding:24px;max-width:92%}
+.over h2{font:400 clamp(36px,6vw,52px)/1.05 "DM Serif Display",Georgia,serif;margin:0 0 10px}
+.over p{font-size:19px;margin:0 0 8px;color:#f3dcc0}
+.over p.ser{font-size:15px;color:var(--mute);margin-bottom:20px}
+.low{background:#2a1a11;margin-top:clamp(20px,3vw,36px)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:36px}
+h2{font:400 32px/1.1 "DM Serif Display",Georgia,serif;margin:0 0 14px}
+h3{font-size:16px;margin:22px 0 8px;color:var(--mute)}
+.log{list-style:none;margin:0;padding:0;max-height:440px;overflow-y:auto}
+.log li{display:grid;grid-template-columns:2.2em minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:15px}
+.log li.head{font-size:13px;color:var(--mute);padding-top:0}
+.log li.head span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log li.empty{display:block;color:var(--mute)}
+.log .n{color:var(--mute);font-size:13px}
+.log b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9em}
+.log li.you b{color:var(--gold)}
+.mc{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.mc svg{width:20px;height:20px;flex:none}
+.vals div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2em;gap:10px;align-items:center;padding:3px 0}
+.vals i{display:block;height:14px;border-radius:4px;background:var(--gold);min-width:3px}
+.vals b{text-align:right}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0;padding:0;list-style:none}
+.steps li{background:#3a2517;border:1px solid #6b4a33;border-radius:8px;padding:3px 10px;font-size:14px}
+.steps li:first-child{background:var(--gold);color:#2a1608;border-color:var(--gold);font-weight:800}
+.rules{padding-left:1.2em;margin:0}
+.rules li{margin:0 0 8px;max-width:62ch}
+footer{color:var(--mute);font-size:13px;padding-block:20px}
+@media (prefers-reduced-motion:reduce){.card,.in{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="s-d" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" fill="#e7b43c" stroke="#8a5a0b" stroke-width="2"/>
+      <circle cx="20" cy="20" r="12.5" fill="#f4d27a" stroke="#8a5a0b" stroke-width="1.5"/>
+      <g fill="#b3261e"><ellipse cx="20" cy="13.5" rx="3" ry="5"/><ellipse cx="20" cy="26.5" rx="3" ry="5"/><ellipse cx="13.5" cy="20" rx="5" ry="3"/><ellipse cx="26.5" cy="20" rx="5" ry="3"/></g>
+      <circle cx="20" cy="20" r="3" fill="#2f6b2f"/>
+    </symbol>
+    <symbol id="s-c" viewBox="0 0 40 40">
+      <path d="M7 5h26c0 11-5.5 17-13 17S7 16 7 5z" fill="#c8372d" stroke="#6e1410" stroke-width="1.6"/>
+      <path d="M7 5h26" stroke="#e7b43c" stroke-width="3"/>
+      <path d="M11.5 9c1 6 4 9 8 10" stroke="#f08a7e" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <rect x="17.5" y="21" width="5" height="9" fill="#e7b43c" stroke="#8a5a0b" stroke-width="1.2"/>
+      <circle cx="20" cy="25.5" r="3" fill="#e7b43c" stroke="#8a5a0b" stroke-width="1.2"/>
+      <path d="M10 37c0-5 4-7 10-7s10 2 10 7z" fill="#e7b43c" stroke="#8a5a0b" stroke-width="1.4"/>
+    </symbol>
+    <symbol id="s-s" viewBox="0 0 40 40">
+      <path d="M20 1l3.4 25h-6.8z" fill="#b4cde9" stroke="#24406e" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M20 5v20" stroke="#5c7fb0" stroke-width="1"/>
+      <rect x="9" y="25.5" width="22" height="4" rx="2" fill="#e7b43c" stroke="#8a5a0b" stroke-width="1.2"/>
+      <rect x="18" y="29.5" width="4" height="6" fill="#7a4a22"/>
+      <circle cx="20" cy="37" r="2.6" fill="#e7b43c" stroke="#8a5a0b" stroke-width="1.2"/>
+    </symbol>
+    <symbol id="s-b" viewBox="0 0 40 40">
+      <path d="M15 38c-1-10 0-24 1-33c.4-3 7.6-3 8 0c1 9 2 23 1 33z" fill="#9a6230" stroke="#4e2b10" stroke-width="1.5"/>
+      <path d="M18 7c0 9-.5 20-1 29" stroke="#c48a52" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <g fill="#6b3d17"><circle cx="21" cy="12" r="1.6"/><circle cx="22.5" cy="21" r="1.6"/><circle cx="20" cy="29" r="1.6"/></g>
+      <path d="M24 14c5-3 9-2 10 0c-3 3-7 3-10 0z" fill="#3f8a3a"/>
+      <path d="M16 24c-5-3-9-2-10 0c3 3 7 3 10 0z" fill="#3f8a3a"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>Briscola</h1>
+      <p class="sub">Contro il computer o contro un amico online, mazzo napoletano da 40 carte. Mischio, pesca e prese sono automatici: scegli solo la carta.</p>
+      <p class="rec" id="rec"></p>
+    </div>
+    <div class="ctl">
+      <button class="main" id="new" type="button">Nuova partita</button>
+      <button id="onlBtn" type="button" aria-expanded="false" aria-controls="onl">Gioca online</button>
+      <select id="spd" aria-label="Velocità">
+        <option value="1.5">Lenta</option>
+        <option value="1">Normale</option>
+        <option value="0.55">Veloce</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="pts"> Mostra punti</label>
+    </div>
+    <div class="onl" id="onl" hidden>
+      <div class="row">
+        <label for="nick">Il tuo nome</label>
+        <input type="text" id="nick" maxlength="16" autocomplete="nickname" placeholder="Es. Giulia">
+      </div>
+      <div class="row" id="onlStart">
+        <button class="main" id="mk" type="button">Crea una partita</button>
+        <span class="or">oppure</span>
+        <input type="text" id="codeIn" maxlength="5" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Codice" aria-label="Codice della partita">
+        <button id="jn" type="button">Entra</button>
+      </div>
+      <div id="onlOn" hidden>
+        <div class="row">
+          <span>Codice partita</span>
+          <span class="code" id="codeOut"></span>
+          <button id="cpCode" type="button">Copia codice</button>
+          <button id="cpLink" type="button" hidden>Copia link</button>
+          <button id="leave" type="button">Torna contro il computer</button>
+        </div>
+        <p class="link" id="linkOut" hidden></p>
+      </div>
+      <p class="st" id="onlSt" role="status" aria-live="polite">Crea una partita e manda il codice al tuo amico, oppure scrivi il codice che ti ha mandato.</p>
+      <p class="note" id="onlNote"></p>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="rim">
+    <div class="felt" id="felt">
+      <div class="lab" id="lab1"><i></i><span id="oppLab">Computer</span></div>
+      <div class="lab" id="lab0"><i></i><span>Tu</span></div>
+      <div class="chip" id="chip" hidden></div>
+      <div class="badge" id="db" hidden></div>
+      <div class="badge" id="pb1"></div>
+      <div class="badge" id="pb0"></div>
+      <div class="msg" id="msg" role="status" aria-live="polite">Mischio le carte…</div>
+      <div id="cards"></div>
+      <div class="over" id="over" hidden>
+        <div class="box">
+          <h2 id="oh">Partita finita</h2>
+          <p id="os"></p>
+          <p class="ser" id="oser"></p>
+          <button class="main" id="again" type="button">Gioca ancora</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<section class="band low">
+  <div class="wrap cols">
+    <div>
+      <h2>Mani giocate</h2>
+      <ol class="log" id="log"></ol>
+    </div>
+    <div>
+      <h2>Come si gioca</h2>
+      <ol class="rules">
+        <li>Ognuno riceve 3 carte. L'ultima carta del mazzo, girata sotto il mazzo, decide il seme di briscola.</li>
+        <li>Chi è di mano gioca una carta qualsiasi; l'altro risponde con la carta che vuole, senza obbligo di seme.</li>
+        <li>Prende la briscola più alta. Se non c'è briscola, prende la carta più forte del seme giocato per primo.</li>
+        <li>Chi prende pesca per primo e gioca la mano dopo. In tutto ci sono 120 punti: vince chi ne fa più di 60.</li>
+      </ol>
+      <h3>Punti di ogni carta</h3>
+      <div class="vals" id="vals"></div>
+      <h3>Dalla più forte alla più debole</h3>
+      <ul class="steps"><li>Asso</li><li>Tre</li><li>Re</li><li>Cavallo</li><li>Fante</li><li>7</li><li>6</li><li>5</li><li>4</li><li>2</li></ul>
+    </div>
+  </div>
+</section>
+<footer class="band"><div class="wrap">Briscola a due giocatori. Tasti 1, 2 e 3 per giocare la prima, seconda o terza carta.</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const felt=$('felt'),layer=$('cards');
+const SUITS=['c','d','s','b'];
+const SN={c:'Coppe',d:'Denari',s:'Spade',b:'Bastoni'};
+const VN=['','Asso','Due','Tre','Quattro','Cinque','Sei','Sette','Fante','Cavallo','Re'];
+const LAB=['','A','2','3','4','5','6','7','F','C','R'];
+const PT={1:11,3:10,10:4,9:3,8:2};
+const ST={2:1,4:2,5:3,6:4,7:5,8:6,9:7,10:8,3:9,1:10};
+const COL={c:'#b3261e',d:'#a86d0c',s:'#24467f',b:'#2f6b2f'};
+const ROBE={c:['#c8372d','#e7b43c'],d:['#d49a2a','#7a1d2b'],s:['#2f5ea8','#c8372d'],b:['#3f7f3a','#e7b43c']};
+const C={};for(const s of SUITS)for(let v=1;v<=10;v++)C[s+v]={id:s+v,s,v};
+const IDS=Object.keys(C);
+const pts=id=>PT[C[id].v]||0;
+const nm=id=>`${VN[C[id].v]} di ${SN[C[id].s]}`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- disegno delle carte ---------- */
+const NP={2:[[50,48],[50,114]],3:[[50,36],[50,81],[50,126]],4:[[32,48],[68,48],[32,114],[68,114]],5:[[32,44],[68,44],[50,81],[32,118],[68,118]],6:[[32,38],[68,38],[32,81],[68,81],[32,124],[68,124]],7:[[32,36],[68,36],[50,59],[32,82],[68,82],[32,126],[68,126]]};
+const use=(s,x,y,z)=>`<use href="#s-${s}" x="${x-z/2}" y="${y-z/2}" width="${z}" height="${z}"/>`;
+function figure(c){
+  const [a,b]=ROBE[c.s],sk='#f2c9a0',ln='#5a3415';
+  let g=`<rect x="19" y="22" width="62" height="118" rx="5" fill="#f6ead0" stroke="${COL[c.s]}" stroke-width="1.4"/>`;
+  if(c.v===9){
+    g+=`<g transform="translate(5 16) scale(.9)">
+<path d="M27 104Q17 113 22 128" stroke="${ln}" stroke-width="4" fill="none" stroke-linecap="round"/>
+${[31,39,57,65].map(x=>`<rect x="${x}" y="112" width="5" height="24" rx="2" fill="#b8875a" stroke="${ln}" stroke-width=".8"/>`).join('')}
+<ellipse cx="48" cy="108" rx="23" ry="12" fill="#c99a68" stroke="${ln}"/>
+<path d="M60 102L68 78L76 80L71 108Z" fill="#c99a68" stroke="${ln}"/>
+<path d="M67 76L80 72L86 86L80 89L73 84Z" fill="#c99a68" stroke="${ln}"/>
+<circle cx="77" cy="78" r="1.3" fill="${ln}"/>
+<path d="M66 79Q62 92 61 102" stroke="${ln}" stroke-width="3" fill="none"/>
+<path d="M37 98Q48 105 59 98L59 107Q48 113 37 107Z" fill="${b}" stroke="${ln}" stroke-width=".8"/>
+<path d="M42 100L45 76L56 76L58 100Z" fill="${a}" stroke="${ln}" stroke-width=".8"/>
+<path d="M50 102L47 118" stroke="${a}" stroke-width="5" stroke-linecap="round"/>
+<circle cx="50.5" cy="67" r="8" fill="${sk}" stroke="${ln}" stroke-width=".8"/>
+<path d="M41 64Q50 52 60 64Z" fill="${b}" stroke="${ln}" stroke-width=".8"/>
+${use(c.s,34,82,18)}</g>`;
+  }else{
+    const king=c.v===10;
+    g+=`<path d="M29 138L35 84Q50 74 65 84L71 138Z" fill="${a}" stroke="${ln}" stroke-width="1"/>
+<path d="M50 78V138" stroke="${b}" stroke-width="3"/>
+<path d="M30 92Q50 78 70 92L68 100Q50 88 32 100Z" fill="${b}" stroke="${ln}" stroke-width=".8"/>
+<circle cx="50" cy="62" r="11" fill="${sk}" stroke="${ln}" stroke-width=".8"/>
+<circle cx="46" cy="61" r="1.2" fill="${ln}"/><circle cx="54" cy="61" r="1.2" fill="${ln}"/>`+
+    (king?`<path d="M40 64Q50 84 60 64Q56 70 50 70Q44 70 40 64Z" fill="#ece6da" stroke="${ln}" stroke-width=".6"/>
+<path d="M38 53L39 40L44.5 47L50 37L55.5 47L61 40L62 53Z" fill="#e7b43c" stroke="#8a5a0b"/>
+<circle cx="50" cy="48" r="1.6" fill="#b3261e"/>`
+    :`<path d="M39 62Q38 49 50 49Q62 49 61 62L61 68Q59 58 50 57Q41 58 39 68Z" fill="#6b3d17"/>
+<path d="M37 54Q50 40 63 54Z" fill="${b}" stroke="${ln}" stroke-width=".8"/>
+<path d="M60 50Q74 34 67 27Q65 40 57 49Z" fill="#fff" stroke="#8a5a0b" stroke-width=".8"/>`)+
+    use(c.s,63,106,20);
+  }
+  return g;
+}
+function face(id){
+  const c=C[id],col=COL[c.s];
+  const body=c.v===1?`<ellipse cx="50" cy="81" rx="35" ry="42" fill="none" stroke="${col}" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 3"/>`+use(c.s,50,81,60)
+    :c.v<=7?NP[c.v].map(([x,y])=>use(c.s,x,y,c.v===7?24:27)).join(''):figure(c);
+  const corner=`<text x="11" y="20" text-anchor="middle" font-size="17" fill="${col}">${LAB[c.v]}</text>${use(c.s,11,30,11)}`;
+  return `<svg viewBox="0 0 100 162" aria-hidden="true">${corner}<g transform="rotate(180 50 81)">${corner}</g>${body}</svg>`;
+}
+const EL={};
+for(const id of IDS){
+  const e=document.createElement('div');
+  e.className='card down';e.dataset.id=id;
+  e.innerHTML=`<div class="in"><div class="face front">${face(id)}</div><div class="face back"></div></div>`;
+  layer.appendChild(e);EL[id]=e;
+}
+
+/* ---------- opzioni e record ---------- */
+const load=(k,d,st)=>{try{return Object.assign(d,JSON.parse((st||localStorage).getItem(k)||'{}'))}catch(e){return d}};
+const store=(k,v,st)=>{try{(st||localStorage).setItem(k,JSON.stringify(v))}catch(e){}};
+const O=load('briscola.opts',{sp:'1',show:true,nick:''});
+const REC=load('briscola.rec',{w:0,l:0,d:0});
+let sp=1;
+function applyOpts(){
+  sp=+O.sp||1;
+  document.documentElement.style.setProperty('--t',(.42*sp)+'s');
+  $('spd').value=O.sp;$('pts').checked=O.show;
+  badges();
+}
+
+/* ---------- stato ---------- */
+let S=null,LOG=[],gen=0,pick=null,saved=null,G={},MODE='cpu',FF=false;
+let ME=null,OPP=null,T=null,waitOpp=null,lastOpp='';
+const STALE={};
+const wait=(ms,g)=>new Promise(r=>FF?r():setTimeout(r,ms*sp)).then(()=>{if(g!==gen)throw STALE});
+const msg=t=>{$('msg').textContent=t};
+const score=p=>S.piles[p].reduce((a,id)=>a+pts(id),0);
+const beats=(b,a)=>b.s===a.s?ST[b.v]>ST[a.v]:b.s===S.bs;
+const oname=()=>MODE==='cpu'?'il computer':(OPP?.name||ME?.oname||"l'avversario");
+const Oname=()=>{const n=oname();return n[0].toUpperCase()+n.slice(1)};
+function shuffle(a){
+  const r=new Uint32Array(a.length);crypto.getRandomValues(r);
+  for(let i=a.length-1;i>0;i--){const j=r[i]%(i+1);[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+function seeded(a,seed){
+  let t=seed>>>0;
+  const r=()=>{t=(t+0x6D2B79F5)>>>0;let x=t;x=Math.imul(x^x>>>15,x|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296};
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+const rand32=()=>crypto.getRandomValues(new Uint32Array(1))[0];
+
+/* ---------- geometria e posizioni ---------- */
+function geo(){
+  const W=felt.clientWidth;
+  let cw=Math.min(104,(W-28)/5.25,(innerHeight-150)/(1.62*3.35));
+  cw=Math.max(44,Math.floor(cw));
+  const ch=Math.round(cw*1.62),pad=12,g=Math.round(cw*.1);
+  const yTop=pad+2,hm=Math.round(ch*1.28),yMid=yTop+ch+14,yMsg=yMid+hm+4,yBot=yMsg+42;
+  const H=yBot+ch+pad+8;
+  felt.style.height=H+'px';
+  felt.style.setProperty('--cw',cw+'px');felt.style.setProperty('--ch',ch+'px');
+  felt.classList.toggle('narrow',W<560);
+  G={W,cw,ch,pad,g,yTop,yMid,hm,yMsg,yBot,deckX:pad+6,deckY:yMid+(hm-ch)/2};
+}
+function place(id,x,y,r,up,z){
+  const e=EL[id];
+  e.style.transform=`translate(${x}px,${y}px) rotate(${r}deg)`;
+  e.classList.toggle('down',!up);
+  e.style.zIndex=z;
+  e.classList.toggle('stk',z<100&&z>=10);
+}
+function handPos(p,i,n){
+  const {W,cw,g}=G,tot=n*cw+(n-1)*g;
+  return [W/2-tot/2+i*(cw+g),p?G.yTop:G.yBot];
+}
+function layout(now){
+  if(!S)return;
+  now=now||FF;
+  geo();
+  if(now)felt.classList.add('now');
+  const {W,cw,ch,pad,hm}=G;
+  S.deck.forEach((id,i)=>{
+    if(i===0&&S.brisOut)place(id,G.deckX+cw*.42,G.deckY,90,true,5);
+    else place(id,G.deckX-i*.22,G.deckY-i*.3,0,false,10+i);
+  });
+  S.hands.forEach((h,p)=>h.forEach((id,i)=>{
+    const [x,y]=handPos(p,i,h.length);
+    place(id,x,y,(i-(h.length-1)/2)*(p?-3:3),p===0,200+i);
+  }));
+  S.table.forEach((t,k)=>place(t.id,t.p?W/2-cw*.15:W/2-cw*.85,t.p?G.yMid:G.yMid+hm-ch,t.p?6:-5,true,300+k));
+  S.piles.forEach((pl,p)=>pl.forEach((id,i)=>place(id,W-pad-cw-i*.15,(p?G.yTop:G.yBot)-i*.25,(i*37)%9-4,false,20+i)));
+  for(const id of IDS){
+    const mine=S.hands[0].includes(id),e=EL[id];
+    e.classList.toggle('mine',mine);
+    if(mine){e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',nm(id))}
+    else{e.removeAttribute('tabindex');e.removeAttribute('role');e.removeAttribute('aria-label')}
+  }
+  badges();
+  if(now){void felt.offsetWidth;felt.classList.remove('now')}
+}
+function badges(){
+  if(!S||!G.cw)return;
+  const {W,cw,ch,pad}=G;
+  const db=$('db');
+  db.hidden=!S.brisOut||S.deck.length<2;
+  db.textContent=S.deck.length;
+  db.style.left=(G.deckX+cw/2)+'px';db.style.top=(G.deckY+ch-28)+'px';
+  [0,1].forEach(p=>{
+    const b=$('pb'+p);
+    b.textContent=O.show?`${score(p)} punti`:`${S.piles[p].length} carte`;
+    b.style.left=(W-pad-cw/2)+'px';b.style.top=((p?G.yTop:G.yBot)+ch-28)+'px';
+  });
+  const chip=$('chip');
+  chip.hidden=!S.brisOut;
+  chip.innerHTML=`<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#s-${S.bs}"/></svg><span><small>Briscola</small><b>${SN[S.bs]}</b></span>`;
+  chip.style.top=(G.yMid+G.hm/2)+'px';
+  $('lab1').style.top=(G.yTop+ch/2)+'px';
+  $('lab0').style.top=(G.yBot+ch/2)+'px';
+  $('msg').style.top=G.yMsg+'px';
+}
+function setTurn(p){$('lab0').classList.toggle('turn',p===0);$('lab1').classList.toggle('turn',p===1)}
+
+/* ---------- storico ---------- */
+const mini=id=>`<span class="mc"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#s-${C[id].s}"/></svg>${VN[C[id].v]}</span>`;
+function renderLog(){
+  const on=esc(Oname());
+  $('log').innerHTML=LOG.length
+    ?`<li class="head"><span>#</span><span>Tu</span><span>${on}</span><span>Presa</span></li>`+LOG.map(l=>`<li class="${l.w?'opp':'you'}"><span class="n">${l.n}</span>${mini(l.you)}${mini(l.cpu)}<b>${l.w?on:'Tu'}${l.gain?' +'+l.gain:''}</b></li>`).join('')
+    :`<li class="empty">Le mani della partita compariranno qui, dalla più recente.</li>`;
+}
+
+/* ---------- intelligenza del computer ---------- */
+function cpuPick(){
+  const isB=id=>C[id].s===S.bs;
+  const pen=id=>isB(id)?6+ST[C[id].v]*.8+pts(id)*.8:0;
+  const L=S.table.length?S.table[0].id:null;
+  let best=null,bv=-1e9;
+  for(const id of S.hands[1]){
+    let v;
+    if(!L)v=-pts(id)-pen(id)-ST[C[id].v]*.05;
+    else{
+      const tot=pts(L)+pts(id);
+      v=beats(C[id],C[L])?tot-pen(id)+.01:-tot-pen(id)-ST[C[id].v]*.05;
+    }
+    if(v>bv){bv=v;best=id}
+  }
+  return best;
+}
+
+/* ---------- svolgimento ---------- */
+function endFF(){if(FF){FF=false;layout(true)}}
+async function shuffleAnim(g,first){
+  if(FF){layout(true);return}
+  geo();
+  const {W,cw,ch}=G,cx=W/2-cw/2,cy=G.yMid+(G.hm-ch)/2,ids=S.deck;
+  msg('Mischio le carte…');
+  if(first)felt.classList.add('now');
+  ids.forEach((id,i)=>{EL[id].classList.remove('win','mine');place(id,cx-i*.2,cy-i*.25,0,false,10+i)});
+  if(first){void felt.offsetWidth;felt.classList.remove('now')}
+  await wait(first?150:520,g);
+  for(let k=0;k<3;k++){
+    ids.forEach((id,i)=>{const L=i%2;place(id,cx+(L?-1:1)*cw*.62-i*.2,cy-i*.25+(L?6:-6),L?-9:9,false,10+i)});
+    await wait(380,g);
+    ids.forEach((id,i)=>{EL[id].style.transitionDelay=(i*5*sp)+'ms';place(id,cx-i*.2,cy-i*.25,0,false,10+i)});
+    await wait(380+200,g);
+    ids.forEach(id=>{EL[id].style.transitionDelay=''});
+  }
+  layout();
+  await wait(480,g);
+}
+async function deal(g){
+  msg('Distribuisco le carte…');
+  let p=1-S.dealer;
+  for(let k=0;k<6;k++){S.hands[p].push(S.deck.pop());p=1-p;layout();await wait(210,g)}
+  S.brisOut=true;layout();
+  msg(`La briscola è il ${nm(S.bid)}`);
+  await wait(1100,g);
+}
+function humanTurn(){
+  if(MODE==='online'&&ME.moves.length>S.mv[0])return Promise.resolve(ME.moves[S.mv[0]]);
+  endFF();
+  felt.classList.add('yours');
+  msg(S.table.length?'Tocca a te: rispondi':'Tocca a te: gioca una carta');
+  saved=MODE==='cpu'?JSON.parse(JSON.stringify({S,LOG})):null;
+  return new Promise(r=>{pick=r});
+}
+function oppMove(){return new Promise(res=>{waitOpp={k:S.mv[1],res};checkOpp()})}
+function checkOpp(){
+  if(!waitOpp||!S)return;
+  if(OPP&&OPP.game===ME.game&&OPP.seed===ME.seed&&OPP.moves.length>waitOpp.k){
+    const id=OPP.moves[waitOpp.k];
+    if(!S.hands[1].includes(id)){waitOpp=null;endFF();msg('Partita non sincronizzata: rientrate con lo stesso codice');return}
+    const w=waitOpp;waitOpp=null;w.res(id);return;
+  }
+  if(OPP)endFF();else layout(true);
+  msg(OPP?`${Oname()} sta scegliendo…`:`In attesa di ${oname()}…`);
+}
+async function play(p,id,g){
+  S.hands[p].splice(S.hands[p].indexOf(id),1);
+  S.table.push({p,id});S.mv[p]++;
+  layout();
+  await wait(520,g);
+}
+async function resolve(g){
+  const [t0,t1]=S.table;
+  const wi=beats(C[t1.id],C[t0.id])?1:0,w=S.table[wi].p,gain=pts(t0.id)+pts(t1.id);
+  await wait(250,g);
+  if(!FF)EL[S.table[wi].id].classList.add('win');
+  msg((w?`Prende ${oname()}`:'Prendi tu')+(gain?`: +${gain} punti`:': nessun punto'));
+  LOG.unshift({n:S.trick,you:(t0.p?t1:t0).id,cpu:(t0.p?t0:t1).id,w,gain});
+  renderLog();
+  await wait(900,g);
+  EL[S.table[wi].id].classList.remove('win');
+  S.piles[w].push(t0.id,t1.id);S.table=[];
+  layout();
+  await wait(480,g);
+  if(S.deck.length){
+    for(const p of [w,1-w]){S.hands[p].push(S.deck.pop());layout();await wait(280,g)}
+    if(!S.deck.length){msg('Mazzo finito: ultime tre mani');await wait(700,g)}
+  }
+  S.leader=w;S.trick++;
+}
+async function run(g){
+  try{
+    for(;;){
+      if(S.table.length<2){
+        const p=S.table.length?1-S.table[0].p:S.leader;
+        if(!S.hands[p].length)break;
+        setTurn(p);
+        let id;
+        if(p===0){id=await humanTurn();if(g!==gen)return}
+        else if(MODE==='cpu'){msg('Il computer sta scegliendo…');await wait(750,g);id=cpuPick()}
+        else{id=await oppMove();if(g!==gen)return}
+        await play(p,id,g);
+        continue;
+      }
+      await resolve(g);
+    }
+    await wait(300,g);
+    end();
+  }catch(e){if(e!==STALE)throw e}
+}
+function end(){
+  endFF();
+  const a=score(0),b=score(1);
+  felt.classList.remove('yours');setTurn(-1);
+  const r=a>60?'w':a<60?'l':'d';
+  if(MODE==='cpu'){
+    if(!S.counted){S.counted=true;REC[r]++;store('briscola.rec',REC)}
+    saved=JSON.parse(JSON.stringify({S,LOG}));
+  }else if(ME.counted!==ME.game){ME.counted=ME.game;ME.tally[r]++;persist()}
+  S.over=true;
+  $('oh').textContent=a>60?'Hai vinto!':a<60?`Ha vinto ${oname()}`:'Pareggio, 60 a 60';
+  $('os').textContent=`Tu ${a} punti · ${Oname()} ${b} punti`+(a===120||b===120?' · cappotto!':'');
+  $('over').hidden=false;
+  msg('Partita finita');
+  showRec();againUI();
+}
+async function newGame(first){
+  if(MODE!=='cpu')return;
+  const g=++gen;pick=null;waitOpp=null;FF=false;
+  $('over').hidden=true;felt.classList.remove('yours');setTurn(-1);
+  const dealer=S&&!S.online?1-S.dealer:(Math.random()<.5?0:1);
+  const deck=shuffle([...IDS]);
+  S={deck,hands:[[],[]],table:[],piles:[[],[]],leader:1-dealer,dealer,bid:deck[0],bs:C[deck[0]].s,brisOut:false,trick:1,over:false,counted:false,mv:[0,0]};
+  LOG=[];renderLog();
+  try{await shuffleAnim(g,first);await deal(g)}catch(e){if(e===STALE)return;throw e}
+  run(g);
+}
+
+/* ---------- multiplayer ---------- */
+const IN_CLAUDE=!!(window.claude&&window.claude.use);
+const ALPHA='abcdefghjkmnpqrstuvwxyz23456789';
+const newCode=()=>Array.from(crypto.getRandomValues(new Uint32Array(5)),n=>ALPHA[n%ALPHA.length]).join('');
+const persist=()=>{if(ME)store('briscola.online',ME,sessionStorage)};
+const pub=()=>{if(T&&ME)T.send({v:1,seat:ME.seat,name:ME.name,game:ME.game,seed:ME.seed,dealer:ME.dealer,moves:ME.moves,again:ME.again})};
+const nick=()=>($('nick').value.trim()||'Giocatore').slice(0,16);
+function clean(o){
+  if(!o||typeof o!=='object'||(o.seat!=='A'&&o.seat!=='B'))return null;
+  const mv=Array.isArray(o.moves)?o.moves:[];
+  if(mv.length>20||!mv.every(x=>typeof x==='string'&&Object.hasOwn(C,x)))return null;
+  return {seat:o.seat,name:String(o.name||'').replace(/[\u0000-\u001f]/g,'').slice(0,16)||'Avversario',game:o.game>>>0,seed:o.seed>>>0,dealer:o.dealer==='B'?'B':'A',moves:mv.slice(),again:o.again>>>0};
+}
+function onlSt(t){$('onlSt').textContent=t}
+function showRec(){
+  if(MODE==='online'&&ME){
+    const t=ME.tally,n=esc(Oname());
+    $('rec').innerHTML=`Online contro ${n}: vinte <b>${t.w}</b> · perse <b>${t.l}</b> · pari <b>${t.d}</b>`;
+    $('oser').textContent=`Serie: tu ${t.w} · ${Oname()} ${t.l}`+(t.d?` · pari ${t.d}`:'');
+  }else{
+    $('rec').innerHTML=`Contro il computer: vinte <b>${REC.w}</b> · perse <b>${REC.l}</b> · pari <b>${REC.d}</b>`;
+    $('oser').textContent='';
+  }
+}
+function againUI(){
+  const b=$('again');
+  if(MODE!=='online'){b.disabled=false;b.textContent='Gioca ancora';return}
+  const mine=ME.again===ME.game,their=OPP&&OPP.game===ME.game&&OPP.again===ME.game;
+  b.disabled=mine;
+  b.textContent=mine?`In attesa di ${oname()}…`:their?`${Oname()} è pronto: gioca ancora`:'Gioca ancora';
+}
+function modeUI(){
+  const on=MODE==='online';
+  $('new').hidden=on;
+  $('onlStart').hidden=on;$('onlOn').hidden=!on;
+  $('oppLab').textContent=on?Oname():'Computer';
+  $('lab1').classList.toggle('off',on&&!OPP);
+  $('onlBtn').textContent=on?'Partita online':'Gioca online';
+  if(on){
+    $('codeOut').textContent=ME.code;
+    const link=!IN_CLAUDE&&/^https?:/.test(location.protocol)?location.href.split('#')[0]+'#p-'+ME.code:'';
+    $('linkOut').hidden=!link;$('linkOut').textContent=link;$('cpLink').hidden=!link;
+  }
+  $('onlNote').textContent=IN_CLAUDE
+    ?"Qui su Claude l'amico deve poter aprire questa pagina con il suo account: condividila con lui per nome o email, poi mandagli il codice."
+    :"Funziona tra due dispositivi qualsiasi con il codice o il link: la connessione è diretta tra i due browser.";
+  renderLog();showRec();
+}
+function hostTick(){
+  if(ME.seat!=='A'||!OPP)return;
+  if(ME.game===0||(S&&S.over&&ME.again===ME.game&&OPP.game===ME.game&&OPP.again===ME.game)){
+    ME.game++;ME.seed=rand32();
+    ME.dealer=ME.game===1?(rand32()&1?'A':'B'):(ME.dealer==='A'?'B':'A');
+    ME.moves=[];ME.again=0;persist();pub();startOnline();
+  }
+}
+function onOpp(raw){
+  const o=raw?clean(raw):null,k=JSON.stringify(o);
+  if(k===lastOpp)return;lastOpp=k;
+  const had=!!OPP;OPP=o;
+  if(o){ME.oname=o.name;persist()}
+  modeUI();
+  if(!o){
+    onlSt(had?`${Oname()} si è disconnesso. Aspetto che rientri…`:'In attesa del tuo avversario: mandagli il codice.');
+    if(waitOpp)msg(`In attesa di ${oname()}…`);
+    return;
+  }
+  onlSt(`Connesso con ${o.name}.`);
+  if(ME.seat==='A')hostTick();
+  else if(o.game>0&&(o.game!==ME.game||o.seed!==ME.seed)){
+    ME.game=o.game;ME.seed=o.seed;ME.dealer=o.dealer;ME.moves=[];ME.again=0;persist();pub();startOnline();return;
+  }
+  checkOpp();
+  if(S&&S.over)againUI();
+}
+async function startOnline(){
+  const g=++gen;pick=null;waitOpp=null;
+  $('over').hidden=true;felt.classList.remove('yours');setTurn(-1);
+  const dl=ME.dealer===ME.seat?0:1;
+  const deck=seeded([...IDS],ME.seed);
+  S={deck,hands:[[],[]],table:[],piles:[[],[]],leader:1-dl,dealer:dl,bid:deck[0],bs:C[deck[0]].s,brisOut:false,trick:1,over:false,mv:[0,0],online:true};
+  LOG=[];renderLog();
+  FF=ME.moves.length>0||!!(OPP&&OPP.game===ME.game&&OPP.moves.length>0);
+  try{await shuffleAnim(g);await deal(g)}catch(e){if(e===STALE)return;throw e}
+  run(g);
+}
+function idleTable(t){
+  gen++;pick=null;waitOpp=null;FF=false;
+  $('over').hidden=true;felt.classList.remove('yours');setTurn(-1);
+  S={deck:[...IDS],hands:[[],[]],table:[],piles:[[],[]],leader:0,dealer:0,bid:IDS[0],bs:'c',brisOut:false,trick:1,over:false,mv:[0,0],online:true};
+  for(const id of IDS)EL[id].classList.remove('win');
+  LOG=[];renderLog();layout();msg(t);
+}
+async function connect(){
+  MODE='online';OPP=null;lastOpp='';saved=null;
+  persist();modeUI();
+  $('onl').hidden=false;$('onlBtn').setAttribute('aria-expanded','true');
+  try{if(location.hash!=='#p-'+ME.code)location.hash='p-'+ME.code}catch(e){}
+  if(ME.game===0)idleTable(ME.seat==='A'?'In attesa del tuo avversario…':'Mi collego alla partita…');
+  onlSt('Connessione in corso…');
+  const t=IN_CLAUDE?await roomT(ME.code):await peerT(ME.code,ME.seat==='A');
+  if(!ME||MODE!=='online')return t&&t.close();
+  if(!t){onlSt(IN_CLAUDE?"Il gioco online non è disponibile in questa vista: serve essere entrati con un account che può aprire la pagina.":"Non riesco a collegarmi. Controlla la connessione a internet e riprova.");return}
+  T=t;
+  T.listen(onOpp,()=>{if(MODE==='online'&&!OPP)onlSt(ME.seat==='A'?'In attesa del tuo avversario: mandagli il codice.':'Cerco la partita…')});
+  pub();
+  onlSt(ME.seat==='A'?'In attesa del tuo avversario: mandagli il codice.':'Cerco la partita…');
+  if(ME.game>0)startOnline();
+}
+function goOnline(host,code){
+  if(T){T.close();T=null}
+  O.nick=nick();store('briscola.opts',O);
+  ME={v:1,code,seat:host?'A':'B',name:O.nick,game:0,seed:0,dealer:'A',moves:[],again:0,oname:'',tally:{w:0,l:0,d:0},counted:0};
+  connect();
+}
+function leaveOnline(){
+  if(T){T.close();T=null}
+  try{sessionStorage.removeItem('briscola.online')}catch(e){}
+  ME=null;OPP=null;MODE='cpu';
+  try{if(location.hash)location.hash=''}catch(e){}
+  onlSt('Crea una partita e manda il codice al tuo amico, oppure scrivi il codice che ti ha mandato.');
+  modeUI();newGame();
+}
+async function roomT(code){
+  try{
+    const room=await window.claude.use('room');
+    if(!room)return null;
+    const r=await room.join('br-'+code);
+    let fn=()=>{},st=()=>{};
+    const pick=ps=>ps.find(p=>!p.sameTab&&p.presence&&p.presence.br&&p.presence.br.seat!==ME?.seat);
+    r.onPeers(ch=>{const o=pick(ch.peers);fn(o?o.presence.br:null)},()=>st(false));
+    r.onConnection(c=>st(c));
+    return {send:s=>{r.presence({br:s}).catch(()=>{})},listen:(f,s)=>{fn=f;st=s;const o=pick(r.peers());if(o)f(o.presence.br)},close:()=>{r.leave().catch(()=>{})}};
+  }catch(e){return null}
+}
+function loadPeer(){
+  return new Promise((res,rej)=>{
+    if(window.Peer)return res();
+    const s=document.createElement('script');
+    s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+    s.onload=res;s.onerror=rej;document.head.appendChild(s);
+  });
+}
+async function peerT(code,host){
+  try{await loadPeer()}catch(e){return null}
+  if(!window.Peer)return null;
+  const pid='briscola-it-'+code;
+  let peer=null,conn=null,last=null,dead=false,dialing=false,fn=()=>{},st=()=>{};
+  const attach=c=>{
+    c.on('open',()=>{dialing=false;if(conn&&conn!==c){const o=conn;conn=c;o.close()}conn=c;st(true);if(last)c.send(last)});
+    c.on('data',d=>{if(conn===c)fn(d)});
+    const lost=()=>{dialing=false;if(conn===c){conn=null;st(false);fn(null)}if(!host&&!dead)setTimeout(dial,2500)};
+    c.on('close',lost);c.on('error',lost);
+  };
+  const dial=()=>{if(dead||conn||dialing||!peer||peer.destroyed||peer.disconnected)return;dialing=true;attach(peer.connect(pid,{reliable:true}))};
+  const make=()=>{
+    if(dead)return;
+    peer=host?new Peer(pid):new Peer();
+    peer.on('open',()=>{st(!!conn);if(!host)dial()});
+    if(host)peer.on('connection',c=>attach(c));
+    peer.on('error',e=>{
+      if(dead)return;
+      if(e.type==='peer-unavailable'){dialing=false;if(!OPP)onlSt(`Partita ${code} non trovata: controllo di nuovo tra poco…`);setTimeout(dial,3000)}
+      else if(e.type==='unavailable-id'){peer.destroy();setTimeout(make,3000)}
+    });
+    peer.on('disconnected',()=>{if(!dead)setTimeout(()=>{if(!dead&&!peer.destroyed&&peer.disconnected)peer.reconnect()},2000)});
+  };
+  make();
+  return {send:s=>{last=s;if(conn&&conn.open)conn.send(s)},listen:(f,s)=>{fn=f;st=s},close:()=>{dead=true;if(peer)peer.destroy()}};
+}
+
+/* ---------- input ---------- */
+function choose(id){
+  if(!pick||!S.hands[0].includes(id))return;
+  const f=pick;pick=null;felt.classList.remove('yours');
+  if(MODE==='online'){ME.moves.push(id);persist();pub()}
+  f(id);
+}
+layer.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)choose(c.dataset.id)});
+layer.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('mine')){e.preventDefault();choose(e.target.dataset.id)}});
+document.addEventListener('keydown',e=>{if(/^[1-3]$/.test(e.key)&&S&&!e.target.closest('select,input'))choose(S.hands[0][+e.key-1])});
+$('new').addEventListener('click',()=>newGame());
+$('again').addEventListener('click',()=>{
+  if(MODE==='cpu')return newGame();
+  ME.again=ME.game;persist();pub();againUI();hostTick();
+});
+$('onlBtn').addEventListener('click',()=>{const h=!$('onl').hidden;$('onl').hidden=h;$('onlBtn').setAttribute('aria-expanded',String(!h));if(!h)$('nick').focus()});
+$('mk').addEventListener('click',()=>goOnline(true,newCode()));
+const joinCode=()=>{
+  const c=$('codeIn').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(!/^[a-z0-9]{5}$/.test(c)){onlSt('Il codice è di 5 lettere o cifre.');$('codeIn').focus();return}
+  goOnline(false,c);
+};
+$('jn').addEventListener('click',joinCode);
+$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinCode()});
+$('nick').addEventListener('change',()=>{O.nick=nick();store('briscola.opts',O);if(ME){ME.name=O.nick;persist();pub()}});
+$('leave').addEventListener('click',leaveOnline);
+const copy=(t,b)=>{const was=b.textContent;navigator.clipboard.writeText(t).then(()=>{b.textContent='Copiato';setTimeout(()=>b.textContent=was,1500)},()=>{b.textContent='Copia non riuscita';setTimeout(()=>b.textContent=was,1500)})};
+$('cpCode').addEventListener('click',e=>copy(ME?.code||'',e.currentTarget));
+$('cpLink').addEventListener('click',e=>copy($('linkOut').textContent,e.currentTarget));
+$('spd').addEventListener('change',e=>{O.sp=e.target.value;store('briscola.opts',O);applyOpts()});
+$('pts').addEventListener('change',e=>{O.show=e.target.checked;store('briscola.opts',O);applyOpts()});
+let lastKey='';
+const relayout=()=>{const k=felt.clientWidth+'x'+innerHeight;if(k!==lastKey){lastKey=k;layout(true)}};
+const ro=new ResizeObserver(relayout);ro.observe($('felt').parentElement);
+addEventListener('resize',relayout);
+
+$('vals').innerHTML=[['Asso',11],['Tre',10],['Re',4],['Cavallo',3],['Fante',2],['7, 6, 5, 4, 2',0]].map(([n,v])=>`<div><span>${n}</span><i style="width:${v/11*100}%"></i><b>${v}</b></div>`).join('');
+
+/* ---------- avvio (con ripristino dopo un aggiornamento) ---------- */
+function start(d){
+  applyOpts();$('nick').value=O.nick||'';
+  const hm=(location.hash||'').match(/^#p-([a-z0-9]{5})$/);
+  const ses=load('briscola.online',{},sessionStorage);
+  if(ses.code&&ses.tally&&(!hm||hm[1]===ses.code)){ME=ses;connect();return}
+  if(hm){$('codeIn').value=hm[1];modeUI();goOnline(false,hm[1]);return}
+  modeUI();
+  if(d&&d.S&&Array.isArray(d.S.deck)&&!d.S.online){
+    S=d.S;S.mv=S.mv||[0,0];LOG=d.LOG||[];renderLog();layout(true);
+    if(S.over)end();else run(++gen);
+  }else{renderLog();newGame(true)}
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>saved);
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
